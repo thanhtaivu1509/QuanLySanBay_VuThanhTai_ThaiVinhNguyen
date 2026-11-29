@@ -1,0 +1,35 @@
+{% extends 'layout/customers_base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: calc(100vh - 56px);">
+    <form action="/action_page.php" class="border rounded p-4 shadow bg-white" style="width: 75%;">
+        <select class="form-select mb-3" required>
+            <option disabled hidden selected value="">Điểm đi</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+        </select>
+        <select class="form-select mb-3" required>
+            <option disabled hidden selected value="">Điểm đến</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+        </select>
+        <select class="form-select mb-3" required>
+            <option disabled hidden selected value="">Số lượng hành khách</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+        </select>
+        <input class="form-control mb-3" id="ngaydi" name="ngaydi" onblur="if(!this.value) this.type='text'"
+               onfocus="this.type='date'; this.min=new Date().toLocaleDateString('en-CA');"
+               placeholder="Chọn ngày đi"
+               required
+               type="text">
+        <button class="btn btn-primary" type="submit">Xác nhận</button>
+    </form>
+</div>
+{% endblock %}

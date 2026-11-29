@@ -1,0 +1,32 @@
+ <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+        <div class="container-fluid">
+
+            <a class="navbar-brand" href="/">
+                <img alt="Logo" height="80" src="{{ url_for('static', filename='images/logo.png') }}">
+            </a>
+
+            <button class="navbar-toggler"
+                    data-bs-target="#mynavbar"
+                    data-bs-toggle="collapse"
+                    type="button">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="javascript:void(0)"
+                           onclick="alert('Bạn cần đăng nhập để sử dụng chức năng này')">
+                            Giỏ vé
+                        </a>
+                    </li>
+                </ul>
+
+                <button class="btn btn-primary" type="button">
+                    Đăng nhập
+                </button>
+            </div>
+
+        </div>
+    </nav>
