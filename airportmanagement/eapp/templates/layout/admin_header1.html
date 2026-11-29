@@ -9,13 +9,16 @@
         <div class="collapse navbar-collapse" id="mynavbar">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('admin_thayquydinh')}}">Thay đổi quy định</a>
+                </li>
+                <li class="nav-item">
                     <div class="dropdown">
                         <button type="button" class="btn dropdown-toggle text-white" data-bs-toggle="dropdown">
                             Thống kê báo cáo
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Dạng bảng</a></li>
-                            <li><a class="dropdown-item" href="#">Dạng biểu đồ</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_xembang') }}">Dạng bảng</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_xembieudo') }}">Dạng biểu đồ</a></li>
                         </ul>
                     </div>
                 </li>
@@ -25,13 +28,10 @@
                             Quản lý
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Chuyến bay</a></li>
-                            <li><a class="dropdown-item" href="#">Tuyến bay</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_quanlychuyenbay') }}">Chuyến bay</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_quanlytuyenbay') }}">Tuyến bay</a></li>
                         </ul>
                     </div>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="/thay-doi-quy-dinh">Thay đổi quy định</a>
                 </li>
                 <li class="nav-item">
                     <form class="d-flex align-items-center gap-2    ">
@@ -47,7 +47,7 @@
                     <strong>Hữu Thành</strong> (Admin)
                 </button>
                 <ul class="dropdown-menu">
-                    <li><a class="dropdown-item text-danger" href="#">Đăng xuất</a></li>
+                    <li><a class="dropdown-item text-danger" href="{{ url_for('notlogin_index') }}">Đăng xuất</a></li>
                 </ul>
             </div>
         </div>
