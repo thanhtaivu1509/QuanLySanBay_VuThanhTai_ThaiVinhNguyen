@@ -1,29 +1,55 @@
-from flask import Flask, render_template
+from flask import render_template, request, redirect, url_for
+from flask_login import login_user
+from eapp import app, login_manager
+import dao
 
-app = Flask(__name__)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return dao.get_taikhoan_by_id(user_id)
 @app.route('/')
 def notlogin_index():
-    return render_template('notlogin_index.html')
+    san_bays = dao.load_san_bay()
+    return render_template('notlogin_index.html', san_bays=san_bays)
 
-@app.route('/datve')
-def notlogin_datve():
-    return render_template('notlogin_datve.html')
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    err_msg = None
+    if request.method == 'POST':
+        phone = request.form.get('phone')
+        user = dao.check_login(phone)
 
+        if user:
+            login_user(user)
+            if user.vaiTro == 'Khách Hàng':
+                return redirect(url_for('customers_index'))
+            elif user.vaiTro == 'Nhân viên bán vé':
+                return redirect(url_for('employees_banve'))
+            elif user.vaiTro == 'Nhân viên lập lịch':
+                return redirect(url_for('employees_laplich'))
+            elif user.vaiTro == 'Người quản trị':
+                return redirect(url_for('admin_thayquydinh'))
+        else:
+            err_msg = 'Số điện thoại không tồn tại trong hệ thống!'
+
+    return render_template('login.html', err_msg=err_msg)
+
+# @app.route('/datve')
+# def notlogin_datve():
+#     return render_template('notlogin_datve.html')
+#
 @app.route('/tracuuve')
 def notlogin_tracuuve():
     return render_template('notlogin_tracuuve.html')
 
-@app.route('/login')
-def login():
-     return render_template('login.html')
-
-@app.route('/customers/datve')
-def customers_datve():
-    return render_template('customers_datve.html')
-
+# @app.route('/customers/datve')
+# def customers_datve():
+#     return render_template('customers_datve.html')
+#
 @app.route('/customers')
 def customers_index():
-     return render_template('customers_index.html')
+    san_bays = dao.load_san_bay()
+    return render_template('customers_index.html', san_bays=san_bays)
 
 @app.route('/customers/tracuuve')
 def customers_tracuuve():

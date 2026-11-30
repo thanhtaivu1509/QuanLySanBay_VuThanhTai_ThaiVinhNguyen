@@ -2,68 +2,72 @@
 {% block content %}
 
 <div class="container pt-3">
-    <div class="modal fade" id="otpModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Nhập mã OTP</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Mã OTP đã được gửi đến số <b id="sdtHienThi"></b></p>
-                    <input type="text" class="form-control text-center" id="otp"
-                           placeholder="Nhập mã OTP" maxlength="6">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-success">Xác nhận OTP</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script>
-        function guiOTP() {
-            const sdt = document.getElementById('username').value.trim();
-            if (sdt === '') {
-                alert('Vui lòng nhập số điện thoại');
-                return;
-            }
-            document.getElementById('sdtHienThi').innerText = sdt;
-            new bootstrap.Modal(document.getElementById('otpModal')).show();
-        }
-    </script>
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;">
-        <div class="row h-100">
-            <div class="col d-flex flex-column  ">
-                <div class="row my-auto">
-                    <div class="col-3" align="right">
-                        <select class="form-select mb-3" style="width: 120px;" required>
-                            <option disabled hidden selected value="">Mã vùng</option>
-                            <option>1</option>
-                            <option>2</option>
-                            <option>3</option>
-                            <option>4</option>
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <input type="text" class="form-control" id="username" placeholder="Số điện thoại" name="phone"
-                               required/>
-                    </div>
-                    <div class="col-3">
-                        <button class="btn btn-success" type="button" onclick="guiOTP()">Xác nhận</button>
-                    </div>
-                    <hr class="my-3">
+    {% if err_msg %}
+    <div class="alert alert-danger text-center">{{ err_msg }}</div>
+    {% endif %}
 
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-dark w-100">Google</button>
-                        <button class="btn btn-dark w-100">Apple</button>
+    <form action="{{ url_for('login') }}" method="POST">
+        <div class="modal fade" id="otpModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Nhập mã OTP</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Mã OTP đã được gửi đến số <b id="sdtHienThi"></b></p>
+                        <input type="text" class="form-control text-center" id="otp" name="otp"
+                               placeholder="Nhập mã OTP bất kỳ" maxlength="6">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Xác nhận OTP</button>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 d-none d-md-block">
-                <img src="{{ url_for('static', filename='images/download.jfif') }}" class="w-100 h-100"
-                     style="object-fit: cover;" alt="Banner">
+        </div>
+
+        <script>
+            function guiOTP() {
+                const sdt = document.getElementById('username').value.trim();
+                if (sdt === '') {
+                    alert('Vui lòng nhập số điện thoại');
+                    return;
+                }
+                document.getElementById('sdtHienThi').innerText = sdt;
+                new bootstrap.Modal(document.getElementById('otpModal')).show();
+            }
+        </script>
+
+        <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;">
+            <div class="row h-100">
+                <div class="col d-flex flex-column">
+                    <div class="row my-auto">
+                        <div class="col-3" align="right">
+                            <select class="form-select mb-3" style="width: 120px;">
+                                <option selected value="+84">+84 (VN)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control" id="username" placeholder="Số điện thoại" name="phone"
+                                   required/>
+                        </div>
+                        <div class="col-3">
+                            <button class="btn btn-success" type="button" onclick="guiOTP()">Xác nhận</button>
+                        </div>
+                        <hr class="my-3">
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-dark w-100">Google</button>
+                            <button type="button" class="btn btn-dark w-100">Apple</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 d-none d-md-block">
+                    <img src="{{ url_for('static', filename='images/download.jfif') }}" class="w-100 h-100"
+                         style="object-fit: cover;" alt="Banner">
+                </div>
             </div>
         </div>
-    </div>
+    </form>
 </div>
 {% endblock %}
