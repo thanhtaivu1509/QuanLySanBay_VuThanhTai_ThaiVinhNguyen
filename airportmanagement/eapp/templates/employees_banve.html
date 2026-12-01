@@ -33,7 +33,6 @@
             <div class="col-md-3 mb-2">
                 <label class="form-label fw-bold">Hạng ghế</label>
                 <select class="form-select" name="hangghe" onchange="this.form.submit()">
-                    <option value="">Tất cả hạng ghế</option>
                     {% for hv in hang_ves %}
                     <option value="{{ hv.id }}" {% if hang_ghe == hv.id|string %}selected{% endif %}>
                         {{ hv.tenHangVe }}
@@ -82,7 +81,8 @@
         <!-- Form thông tin mua vé -->
         <h4 class="text-center fw-bold mb-4">Nhập thông tin khách mua vé</h4>
 
-        <form action="#" method="POST">
+        <form action="{{ url_for('employees_banve') }}" method="POST"
+              onsubmit="if(!document.getElementById('chuyen_bay_id').value){ alert('Vui lòng chọn chuyến bay!'); return false; }">
             <input type="hidden" name="chuyen_bay_id" id="chuyen_bay_id" required>
             <input type="hidden" name="hang_ve_id" value="{{ hang_ghe }}">
 
@@ -152,5 +152,13 @@
         document.getElementById('chuyen_bay_id').value = idChuyenBay;
         document.getElementById('gia-ve').innerText = giaVe + ' VNĐ';
     }
+
+    {% if msg %}
+        alert("{{ msg }}");
+    {% endif %}
+
+    {% if err_msg %}
+        alert("{{ err_msg }}");
+    {% endif %}
 </script>
 {% endblock %}

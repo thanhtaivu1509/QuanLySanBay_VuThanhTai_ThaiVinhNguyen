@@ -64,6 +64,8 @@ class SanBay(BaseModel):
 
 class TuyenBay(BaseModel):
     __tablename__ = 'tuyenbay'
+    donGia = Column(DOUBLE, nullable=False)
+
     dsDauMucTuyen = relationship('DauMucTuyen', backref='tuyenBay')
     dsChuyenBay = relationship('ChuyenBay', backref='tuyenBay')
 

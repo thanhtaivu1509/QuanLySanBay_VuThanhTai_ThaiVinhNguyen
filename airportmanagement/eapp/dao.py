@@ -1,4 +1,6 @@
-from models import SanBay, TaiKhoan, ChuyenBay, HangVe, QuyDinh
+from datetime import datetime
+from eapp import db
+from models import SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, Ve, ChiTietHangVe
 
 
 def load_san_bay():
@@ -21,9 +23,6 @@ def check_login(so_dt):
 
 def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None):
     ds_cb = ChuyenBay.query.all()
-    quy_dinh = QuyDinh.query.first()
-    don_gia_goc = quy_dinh.bangDonGiaVe if quy_dinh else 1000000
-
     hang_ve = HangVe.query.get(int(hang_ve_id)) if hang_ve_id else None
     ket_qua = []
 
@@ -54,7 +53,9 @@ def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None)
         if khung_gio == 'toi' and gio < 18:
             continue
 
-        # 4. Lọc theo hạng ghế và tính giá vé
+        # 4. Lọc theo hạng ghế và tính giá vé theo đơn giá tuyến bay
+        don_gia_tuyen = float(cb.tuyenBay.donGia)
+
         if hang_ve:
             ghe_trong = 0
             for ct in cb.dsChiTietHangVe:
@@ -63,10 +64,10 @@ def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None)
                     break
             if ghe_trong <= 0:
                 continue
-            gia_ve = don_gia_goc * hang_ve.heSo
+            gia_ve = don_gia_tuyen * float(hang_ve.heSo)
         else:
             ghe_trong = sum(ct.gheTrong for ct in cb.dsChiTietHangVe)
-            gia_ve = don_gia_goc
+            gia_ve = don_gia_tuyen
 
         ket_qua.append({
             'id': cb.id,
@@ -81,3 +82,46 @@ def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None)
         })
 
     return ket_qua
+
+
+def xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_id=None):
+    # 1. Kiểm tra khách hàng đã tồn tại theo CCCD chưa, nếu chưa thì thêm mới
+    kh = KhachHang.query.filter(KhachHang.cccd == cccd.strip()).first()
+    if not kh:
+        kh = KhachHang(
+            hoTen=ho_ten.strip(),
+            soDienThoai=sdt.strip(),
+            cccd=cccd.strip(),
+            ngaySinh=ngay_sinh
+        )
+        db.session.add(kh)
+        db.session.flush()
+
+    # 2. Kiểm tra ghế trống và tính giá vé theo đơn giá tuyến bay
+    cb = ChuyenBay.query.get(int(chuyen_bay_id))
+    hv = HangVe.query.get(int(hang_ve_id))
+    ct_hang_ve = ChiTietHangVe.query.filter_by(
+        chuyenBay_id=cb.id,
+        hangVe_id=hv.id
+    ).first()
+
+    if not ct_hang_ve or ct_hang_ve.gheTrong <= 0:
+        raise Exception("Hạng ghế này đã hết chỗ trống!")
+
+    gia_ve = float(cb.tuyenBay.donGia) * float(hv.heSo)
+
+    # 3. Lưu vé mới vào bảng ve và trừ 1 ghế trống
+    ve_moi = Ve(
+        giaVe=gia_ve,
+        ngayMua=datetime.now(),
+        trangThaiVe='Đã thanh toán',
+        khachHang_id=kh.id,
+        hangVe_id=hv.id,
+        chuyenBay_id=cb.id,
+        nhanVien_id=nhan_vien_id
+    )
+    ct_hang_ve.gheTrong -= 1
+
+    db.session.add(ve_moi)
+    db.session.commit()
+    return ve_moi

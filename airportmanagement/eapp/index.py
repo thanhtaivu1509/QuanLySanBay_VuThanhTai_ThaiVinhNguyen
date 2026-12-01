@@ -1,5 +1,5 @@
 from flask import render_template, request, redirect, url_for
-from flask_login import login_user
+from flask_login import login_user, current_user
 from eapp import app, login_manager
 import dao
 
@@ -55,15 +55,38 @@ def customers_index():
 def customers_tracuuve():
     return render_template('customers_tracuuve.html')
 
-@app.route('/employees/banve')
+@app.route('/employees/banve', methods=['GET', 'POST'])
 def employees_banve():
+    msg = None
+    err_msg = None
+
+    if request.method == 'POST':
+        try:
+            ho_ten = request.form.get('hoten')
+            ngay_sinh = request.form.get('ngaysinh')
+            cccd = request.form.get('cccd')
+            sdt = request.form.get('sdt')
+            chuyen_bay_id = request.form.get('chuyen_bay_id')
+            hang_ve_id = request.form.get('hang_ve_id')
+
+            nhan_vien_id = current_user.nhanVien_id if current_user.is_authenticated else None
+
+            dao.xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_id)
+            msg = 'Xuất vé thành công!'
+        except Exception as ex:
+            err_msg = f'Lỗi xuất vé: {str(ex)}'
+
     diem_di = request.args.get('diemdi', '')
     diem_den = request.args.get('diemden', '')
-    hang_ghe = request.args.get('hangghe', '')
     gio_khoi_hanh = request.args.get('giokhoihanh', '')
 
     san_bays = dao.load_san_bay()
     hang_ves = dao.load_hang_ve()
+
+    hang_ghe = request.args.get('hangghe')
+    if not hang_ghe and hang_ves:
+        hang_ghe = str(hang_ves[0].id)
+
     ds_cb = dao.tim_chuyen_bay(diem_di, diem_den, hang_ghe, gio_khoi_hanh)
 
     return render_template('employees_banve.html',
@@ -73,7 +96,9 @@ def employees_banve():
                            diem_di=diem_di,
                            diem_den=diem_den,
                            hang_ghe=hang_ghe,
-                           gio_khoi_hanh=gio_khoi_hanh)
+                           gio_khoi_hanh=gio_khoi_hanh,
+                           msg=msg,
+                           err_msg=err_msg)
 
 @app.route('/employees/laplich')
 def employees_laplich():
