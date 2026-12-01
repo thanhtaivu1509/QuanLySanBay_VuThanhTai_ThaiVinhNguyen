@@ -5,36 +5,76 @@
     <div class="border rounded p-4 shadow bg-white">
 
         <!-- Bộ lọc chuyến bay -->
-        <div class="row mb-3">
+        <form action="{{ url_for('employees_banve') }}" method="GET" class="row mb-3">
             <div class="col-md-3 mb-2">
                 <label class="form-label fw-bold">Điểm đi</label>
-                <select class="form-select" name="diemdi">
-                    <option selected value="">Chọn điểm đi</option>
+                <select class="form-select" name="diemdi" onchange="this.form.submit()">
+                    <option value="">Tất cả điểm đi</option>
+                    {% for sb in san_bays %}
+                    <option value="{{ sb.id }}" {% if diem_di == sb.id|string %}selected{% endif %}>
+                        {{ sb.thanhPho }} ({{ sb.tenSanBay }})
+                    </option>
+                    {% endfor %}
                 </select>
             </div>
+
             <div class="col-md-3 mb-2">
                 <label class="form-label fw-bold">Điểm đến</label>
-                <select class="form-select" name="diemden">
-                    <option selected value="">Chọn điểm đến</option>
+                <select class="form-select" name="diemden" onchange="this.form.submit()">
+                    <option value="">Tất cả điểm đến</option>
+                    {% for sb in san_bays %}
+                    <option value="{{ sb.id }}" {% if diem_den == sb.id|string %}selected{% endif %}>
+                        {{ sb.thanhPho }} ({{ sb.tenSanBay }})
+                    </option>
+                    {% endfor %}
                 </select>
             </div>
+
             <div class="col-md-3 mb-2">
                 <label class="form-label fw-bold">Hạng ghế</label>
-                <select class="form-select" name="hangghe">
-                    <option selected value="">Chọn hạng ghế</option>
+                <select class="form-select" name="hangghe" onchange="this.form.submit()">
+                    <option value="">Tất cả hạng ghế</option>
+                    {% for hv in hang_ves %}
+                    <option value="{{ hv.id }}" {% if hang_ghe == hv.id|string %}selected{% endif %}>
+                        {{ hv.tenHangVe }}
+                    </option>
+                    {% endfor %}
                 </select>
             </div>
+
             <div class="col-md-3 mb-2">
                 <label class="form-label fw-bold">Khoảng giờ khởi hành</label>
-                <select class="form-select" name="giokhoihanh">
-                    <option selected value="">Chọn khung giờ</option>
+                <select class="form-select" name="giokhoihanh" onchange="this.form.submit()">
+                    <option value="">Tất cả khung giờ</option>
+                    <option value="sang" {% if gio_khoi_hanh == 'sang' %}selected{% endif %}>Buổi sáng (00:00 - 11:59)</option>
+                    <option value="chieu" {% if gio_khoi_hanh == 'chieu' %}selected{% endif %}>Buổi chiều (12:00 - 17:59)</option>
+                    <option value="toi" {% if gio_khoi_hanh == 'toi' %}selected{% endif %}>Buổi tối (18:00 - 23:59)</option>
                 </select>
             </div>
-        </div>
+        </form>
 
         <!-- Danh sách chuyến bay -->
-        <div class="khung-chuyen-bay mb-4">
-            <!-- Danh sách chuyến bay sẽ đổ vào đây -->
+        <div class="khung-chuyen-bay border rounded p-3 mb-4 bg-light" style="max-height: 250px; overflow-y: auto;">
+            {% for cb in ds_cb %}
+            <div class="card mb-2 border-secondary chuyen-bay-item" style="cursor: pointer;"
+                 onclick="chonChuyen(this, '{{ cb.id }}', '{{ '{:,}'.format(cb.gia_ve) }}')">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary me-2">{{ cb.ma_cb }}</span>
+                        <b>{{ cb.diem_di }}</b> &rarr; <b>{{ cb.diem_den }}</b>
+                        <div class="small text-muted">
+                            Ngày bay: {{ cb.ngay_bay }} | Giờ khởi hành: {{ cb.gio_bay }} ({{ cb.thoi_gian_bay }} phút)
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold text-danger">{{ "{:,}".format(cb.gia_ve) }} VNĐ</div>
+                        <div class="small text-success">Còn {{ cb.ghe_trong }} ghế trống</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center my-4">Không có chuyến bay nào phù hợp.</p>
+            {% endfor %}
         </div>
 
         <hr>
@@ -43,7 +83,9 @@
         <h4 class="text-center fw-bold mb-4">Nhập thông tin khách mua vé</h4>
 
         <form action="#" method="POST">
-            <!-- thông tin khách hàng -->
+            <input type="hidden" name="chuyen_bay_id" id="chuyen_bay_id" required>
+            <input type="hidden" name="hang_ve_id" value="{{ hang_ghe }}">
+
             <div class="row mb-3">
                 <div class="col-md-7 mb-2">
                     <label class="form-label">Họ và tên <span class="text-danger">(*)</span></label>
@@ -68,19 +110,16 @@
                 </div>
             </div>
 
-            <!-- Nhập cccd -->
             <div class="mb-3">
                 <label class="form-label">CCCD <span class="text-danger">(*)</span></label>
                 <input type="text" class="form-control" name="cccd" required>
             </div>
 
-            <!-- Số điện thoại -->
             <div class="mb-4">
                 <label class="form-label">Số điện thoại <span class="text-danger">(*)</span></label>
                 <input type="tel" class="form-control" name="sdt" required>
             </div>
 
-            <!-- Báo giá và xuất vé -->
             <div class="row align-items-end">
                 <div class="col-md-3 mb-2">
                     <label class="form-label">Mã ưu đãi</label>
@@ -90,7 +129,7 @@
                 <div class="col-md-6 mb-2 text-center">
                     <div class="fs-5">
                         <span class="fw-bold">Giá vé: </span>
-                        <span id="gia-ve"></span>
+                        <span id="gia-ve" class="text-danger fw-bold">0 VNĐ</span>
                     </div>
                 </div>
 
@@ -102,4 +141,16 @@
 
     </div>
 </div>
+
+<script>
+    function chonChuyen(theChon, idChuyenBay, giaVe) {
+        // Bỏ màu xanh ở thẻ cũ, tô màu thẻ vừa bấm
+        document.querySelectorAll('.chuyen-bay-item').forEach(el => el.classList.remove('border-primary', 'bg-white'));
+        theChon.classList.add('border-primary', 'bg-white');
+
+        // Lưu ID chuyến bay và hiện giá vé
+        document.getElementById('chuyen_bay_id').value = idChuyenBay;
+        document.getElementById('gia-ve').innerText = giaVe + ' VNĐ';
+    }
+</script>
 {% endblock %}

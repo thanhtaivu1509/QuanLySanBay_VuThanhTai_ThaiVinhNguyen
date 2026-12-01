@@ -57,7 +57,23 @@ def customers_tracuuve():
 
 @app.route('/employees/banve')
 def employees_banve():
-    return render_template('employees_banve.html')
+    diem_di = request.args.get('diemdi', '')
+    diem_den = request.args.get('diemden', '')
+    hang_ghe = request.args.get('hangghe', '')
+    gio_khoi_hanh = request.args.get('giokhoihanh', '')
+
+    san_bays = dao.load_san_bay()
+    hang_ves = dao.load_hang_ve()
+    ds_cb = dao.tim_chuyen_bay(diem_di, diem_den, hang_ghe, gio_khoi_hanh)
+
+    return render_template('employees_banve.html',
+                           san_bays=san_bays,
+                           hang_ves=hang_ves,
+                           ds_cb=ds_cb,
+                           diem_di=diem_di,
+                           diem_den=diem_den,
+                           hang_ghe=hang_ghe,
+                           gio_khoi_hanh=gio_khoi_hanh)
 
 @app.route('/employees/laplich')
 def employees_laplich():
