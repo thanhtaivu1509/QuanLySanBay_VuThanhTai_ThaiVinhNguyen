@@ -1,6 +1,5 @@
 {% extends 'layout/admin_base2.html' %}
 {% block content %}
-    <!-- KHUNG NỘI DUNG CHÍNH -->
     <div class="container my-4">
         <div class="border rounded p-4 shadow bg-white">
 
@@ -8,48 +7,76 @@
                 <b>THAY ĐỔI QUY ĐỊNH HỆ THỐNG</b>
             </h3>
 
-
             <!-- ========================================================= -->
-            <!-- PHẦN 1: QUY ĐỊNH THỜI GIAN BAY, SÂN BAY TRUNG GIAN, ĐẶT/BÁN VÉ -->
+            <!-- PHẦN 1: QUY ĐỊNH CHUNG VỀ CHUYẾN BAY, HẠNG VÉ & ĐƠN GIÁ -->
             <!-- ========================================================= -->
             <div class="border rounded p-3 mb-4 bg-light">
                 <h5 class="mb-3"><b>1. Quy định chung về chuyến bay & đặt/bán vé</b></h5>
 
-                <form action="/thay-doi-quy-dinh" method="POST">
+                <form action="{{ url_for('admin_thayquydinh') }}" method="POST">
+                    <input type="hidden" name="action" value="quy_dinh_chung">
 
                     <div class="row mb-3">
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Thời gian bay tối thiểu (phút)</label>
-                            <input type="number" class="form-control" name="tg_bay_toi_thieu" min="1" placeholder="Ví dụ: 30" required>
+                            <input type="number" class="form-control" name="tg_bay_toi_thieu" min="1"
+                                   value="{{ quy_dinh.thoiGianBayToiThieu if quy_dinh and quy_dinh.thoiGianBayToiThieu is not none else '' }}"
+                                   placeholder="Ví dụ: 30" required>
                         </div>
 
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Số sân bay trung gian tối đa</label>
-                            <input type="number" class="form-control" name="so_sb_trung_gian_toi_da" min="0" placeholder="Ví dụ: 2" required>
+                            <input type="number" class="form-control" name="so_sb_trung_gian_toi_da" min="0"
+                                   value="{{ quy_dinh.sanBayTrungGianToiDa if quy_dinh and quy_dinh.sanBayTrungGianToiDa is not none else '' }}"
+                                   placeholder="Ví dụ: 2" required>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Thời gian dừng tối thiểu (phút)</label>
-                            <input type="number" class="form-control" name="tg_dung_toi_thieu" min="1" placeholder="Ví dụ: 20" required>
+                            <input type="number" class="form-control" name="tg_dung_toi_thieu" min="1"
+                                   value="{{ quy_dinh.thoiGianDungToiThieu if quy_dinh and quy_dinh.thoiGianDungToiThieu is not none else '' }}"
+                                   placeholder="Ví dụ: 20" required>
                         </div>
 
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Thời gian dừng tối đa (phút)</label>
-                            <input type="number" class="form-control" name="tg_dung_toi_da" min="1" placeholder="Ví dụ: 30" required>
+                            <input type="number" class="form-control" name="tg_dung_toi_da" min="1"
+                                   value="{{ quy_dinh.thoiGianDungToiDa if quy_dinh and quy_dinh.thoiGianDungToiDa is not none else '' }}"
+                                   placeholder="Ví dụ: 30" required>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Thời gian đặt vé chậm nhất trước khi bay (giờ)</label>
-                            <input type="number" class="form-control" name="tg_dat_ve_cham_nhat" min="1" placeholder="Ví dụ: 24" required>
+                            <input type="number" class="form-control" name="tg_dat_ve_cham_nhat" min="1"
+                                   value="{{ quy_dinh.soGioDatTruoc if quy_dinh and quy_dinh.soGioDatTruoc is not none else '' }}"
+                                   placeholder="Ví dụ: 24" required>
                         </div>
 
                         <div class="col-md-6 mb-2">
                             <label class="form-label">Thời gian bán vé chậm nhất trước khi bay (giờ)</label>
-                            <input type="number" class="form-control" name="tg_ban_ve_cham_nhat" min="1" placeholder="Ví dụ: 4" required>
+                            <input type="number" class="form-control" name="tg_ban_ve_cham_nhat" min="1"
+                                   value="{{ quy_dinh.soGioBanTruoc if quy_dinh and quy_dinh.soGioBanTruoc is not none else '' }}"
+                                   placeholder="Ví dụ: 4" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">Số lượng hạng vé (tổng ghế tối đa / chuyến)</label>
+                            <input type="number" class="form-control" name="so_luong_hang_ve" min="1"
+                                   value="{{ quy_dinh.soLuongHangVe if quy_dinh and quy_dinh.soLuongHangVe is not none else '' }}"
+                                   placeholder="Ví dụ: 100" required>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">Đơn giá vé tối thiểu (VNĐ)</label>
+                            <input type="number" class="form-control" name="don_gia_ve" min="0"
+                                   value="{{ quy_dinh.bangDonGiaVe|int if quy_dinh and quy_dinh.bangDonGiaVe is not none else '' }}"
+                                   placeholder="Ví dụ: 1000000" required>
                         </div>
                     </div>
 
@@ -62,121 +89,56 @@
 
 
             <!-- ========================================================= -->
-            <!-- PHẦN 2 & 3: DANH SÁCH SÂN BAY & DANH SÁCH HẠNG VÉ -->
+            <!-- PHẦN 2: DANH SÁCH SÂN BAY -->
             <!-- ========================================================= -->
-            <div class="row mb-4">
-
-                <!-- Cột trái: Danh sách sân bay -->
-                <div class="col-md-6 mb-3">
-                    <form action="/cap-nhat-san-bay" method="POST" class="border rounded p-3 bg-light">
-
-                        <div class="row mb-2">
-                            <div class="col-7">
-                                <b>2. Danh sách sân bay</b>
-                            </div>
-                            <div class="col-5 text-end">
-                                <button type="button" class="btn btn-success btn-sm" onclick="themSanBay()">
-                                    + Thêm sân bay
-                                </button>
-                            </div>
-                        </div>
-
-                        <table class="table table-bordered bg-white mb-3">
-                            <thead class="table-secondary text-center">
-                                <tr>
-                                    <th style="width: 12%;">STT</th>
-                                    <th style="width: 28%;">Mã SB</th>
-                                    <th style="width: 45%;">Tên sân bay</th>
-                                    <th style="width: 15%;">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="bang-san-bay">
-                                <!-- Dữ liệu sân bay từ MySQL sẽ đổ vào đây -->
-                            </tbody>
-                        </table>
-
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary btn-sm">Lưu sân bay</button>
-                        </div>
-
-                    </form>
-                </div>
-
-
-                <!-- Cột phải: Danh sách hạng vé -->
-                <div class="col-md-6 mb-3">
-                    <form action="/cap-nhat-hang-ve" method="POST" class="border rounded p-3 bg-light">
-
-                        <div class="row mb-2">
-                            <div class="col-7">
-                                <b>3. Danh sách hạng vé</b>
-                            </div>
-                            <div class="col-5 text-end">
-                                <button type="button" class="btn btn-success btn-sm" onclick="themHangVe()">
-                                    + Thêm hạng vé
-                                </button>
-                            </div>
-                        </div>
-
-                        <table class="table table-bordered bg-white mb-3">
-                            <thead class="table-secondary text-center">
-                                <tr>
-                                    <th style="width: 12%;">STT</th>
-                                    <th style="width: 28%;">Mã hạng</th>
-                                    <th style="width: 45%;">Tên hạng vé</th>
-                                    <th style="width: 15%;">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="bang-hang-ve">
-                                <!-- Dữ liệu hạng vé từ MySQL sẽ đổ vào đây -->
-                            </tbody>
-                        </table>
-
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary btn-sm">Lưu hạng vé</button>
-                        </div>
-
-                    </form>
-                </div>
-
-            </div>
-
-
-            <!-- ========================================================= -->
-            <!-- PHẦN 4: BẢNG ĐƠN GIÁ VÉ (THÊM Ô GIÁ CHÍNH THỨC) -->
-            <!-- ========================================================= -->
-            <form action="/cap-nhat-don-gia" method="POST" class="border rounded p-3 bg-light">
+            <form action="{{ url_for('admin_thayquydinh') }}" method="POST" class="border rounded p-3 bg-light">
+                <input type="hidden" name="action" value="cap_nhat_san_bay">
 
                 <div class="row mb-2">
-                    <div class="col-8">
-                        <b>4. Bảng đơn giá vé</b>
+                    <div class="col-7">
+                        <b>2. Danh sách sân bay</b>
                     </div>
-                    <div class="col-4 text-end">
-                        <button type="button" class="btn btn-success btn-sm" onclick="themDonGia()">
-                            + Thêm đơn giá
+                    <div class="col-5 text-end">
+                        <button type="button" class="btn btn-success btn-sm" onclick="themSanBay()">
+                            + Thêm sân bay
                         </button>
                     </div>
                 </div>
 
-                <table class="table table-bordered bg-white mb-3">
+                <table class="table table-bordered bg-white align-middle mb-3">
                     <thead class="table-secondary text-center">
                         <tr>
-                            <th style="width: 7%;">STT</th>
-                            <th style="width: 20%;">Điểm đi</th>
-                            <th style="width: 20%;">Điểm đến</th>
-                            <th style="width: 15%;">Hạng vé</th>
-                            <th style="width: 15%;">Đơn giá (VNĐ)</th>
-                            <th style="width: 15%;">Giá chính thức</th>
-                            <th style="width: 8%;">Xóa</th>
+                            <th style="width: 8%;">STT</th>
+                            <th style="width: 28%;">Thành phố</th>
+                            <th style="width: 32%;">Tên sân bay</th>
+                            <th style="width: 22%;">Quốc gia</th>
+                            <th style="width: 10%;">Xóa</th>
                         </tr>
                     </thead>
-                    <tbody id="bang-don-gia">
-                        <!-- Dữ liệu đơn giá từ MySQL sẽ đổ vào đây -->
+                    <tbody id="bang-san-bay">
+                        {% for sb in san_bays %}
+                        <tr>
+                            <td class="text-center">{{ loop.index }}</td>
+                            <td>
+                                <input type="hidden" name="san_bay_id[]" value="{{ sb.id }}">
+                                <input type="text" class="form-control" name="thanh_pho[]" value="{{ sb.thanhPho }}" required>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="ten_san_bay[]" value="{{ sb.tenSanBay }}" required>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" name="quoc_gia[]" value="{{ sb.quocGia }}" required>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, 'bang-san-bay')">Xóa</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
 
                 <div class="text-end">
-                    <button type="submit" class="btn btn-primary btn-sm">Lưu bảng giá</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Lưu sân bay</button>
                 </div>
 
             </form>
@@ -185,7 +147,6 @@
     </div>
 
 
-    <!-- JAVASCRIPT CƠ BẢN THÊM / XÓA DÒNG CHO CẢ 3 BẢNG -->
     <script>
         function capNhatSTT(idBang) {
             var bang = document.getElementById(idBang);
@@ -194,7 +155,6 @@
             }
         }
 
-        // 1. Thêm dòng mới vào bảng Sân bay
         function themSanBay() {
             var bang = document.getElementById("bang-san-bay");
             var dong = bang.insertRow();
@@ -203,87 +163,33 @@
             var o2 = dong.insertCell(1);
             var o3 = dong.insertCell(2);
             var o4 = dong.insertCell(3);
-
-            o1.className = "text-center";
-            o1.innerHTML = bang.rows.length;
-
-            o2.innerHTML = '<input type="text" class="form-control" name="ma_san_bay[]" placeholder="Mã SB" required>';
-            o3.innerHTML = '<input type="text" class="form-control" name="ten_san_bay[]" placeholder="Tên sân bay" required>';
-
-            o4.className = "text-center";
-            o4.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, \'bang-san-bay\')">Xóa</button>';
-        }
-
-        // 2. Thêm dòng mới vào bảng Hạng vé
-        function themHangVe() {
-            var bang = document.getElementById("bang-hang-ve");
-            var dong = bang.insertRow();
-
-            var o1 = dong.insertCell(0);
-            var o2 = dong.insertCell(1);
-            var o3 = dong.insertCell(2);
-            var o4 = dong.insertCell(3);
-
-            o1.className = "text-center";
-            o1.innerHTML = bang.rows.length;
-
-            o2.innerHTML = '<input type="text" class="form-control" name="ma_hang_ve[]" placeholder="Mã hạng" required>';
-            o3.innerHTML = '<input type="text" class="form-control" name="ten_hang_ve[]" placeholder="Tên hạng vé" required>';
-
-            o4.className = "text-center";
-            o4.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, \'bang-hang-ve\')">Xóa</button>';
-        }
-
-        // 3. Thêm dòng mới vào bảng Đơn giá vé (có thêm ô Giá chính thức)
-        function themDonGia() {
-            var bang = document.getElementById("bang-don-gia");
-            var dong = bang.insertRow();
-
-            var o1 = dong.insertCell(0);
-            var o2 = dong.insertCell(1);
-            var o3 = dong.insertCell(2);
-            var o4 = dong.insertCell(3);
             var o5 = dong.insertCell(4);
-            var o6 = dong.insertCell(5);
-            var o7 = dong.insertCell(6);
 
             o1.className = "text-center";
             o1.innerHTML = bang.rows.length;
 
-            o2.innerHTML = '<select class="form-select" name="gia_diem_di[]" required>' +
-                           '<option disabled hidden selected value="">Chọn điểm đi</option>' +
-                           '<option value="TP.HCM">TP.HCM</option>' +
-                           '<option value="Hà Nội">Hà Nội</option>' +
-                           '<option value="Đà Nẵng">Đà Nẵng</option>' +
-                           '</select>';
+            o2.innerHTML = '<input type="hidden" name="san_bay_id[]" value="">' +
+                           '<input type="text" class="form-control" name="thanh_pho[]" placeholder="Thành phố" required>';
+            o3.innerHTML = '<input type="text" class="form-control" name="ten_san_bay[]" placeholder="Tên sân bay" required>';
+            o4.innerHTML = '<input type="text" class="form-control" name="quoc_gia[]" placeholder="Quốc gia" required>';
 
-            o3.innerHTML = '<select class="form-select" name="gia_diem_den[]" required>' +
-                           '<option disabled hidden selected value="">Chọn điểm đến</option>' +
-                           '<option value="TP.HCM">TP.HCM</option>' +
-                           '<option value="Hà Nội">Hà Nội</option>' +
-                           '<option value="Đà Nẵng">Đà Nẵng</option>' +
-                           '</select>';
-
-            o4.innerHTML = '<select class="form-select" name="gia_hang_ve[]" required>' +
-                           '<option disabled hidden selected value="">Hạng vé</option>' +
-                           '<option value="Hạng 1">Hạng 1</option>' +
-                           '<option value="Hạng 2">Hạng 2</option>' +
-                           '</select>';
-
-            o5.innerHTML = '<input type="number" class="form-control" name="don_gia[]" min="0" placeholder="Nhập đơn giá" required>';
-
-            o6.innerHTML = '<input type="text" class="form-control bg-light" name="gia_chinh_thuc[]" readonly>';
-
-            o7.className = "text-center";
-            o7.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, \'bang-don-gia\')">Xóa</button>';
+            o5.className = "text-center";
+            o5.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, \'bang-san-bay\')">Xóa</button>';
         }
 
-        // Hàm xóa dùng chung cho cả 3 bảng
         function xoaDong(nut, idBang) {
             var dong = nut.parentNode.parentNode;
             dong.remove();
             capNhatSTT(idBang);
         }
+
+        {% if msg %}
+            alert("{{ msg }}");
+        {% endif %}
+
+        {% if err_msg %}
+            alert("{{ err_msg }}");
+        {% endif %}
     </script>
 
 {% endblock %}

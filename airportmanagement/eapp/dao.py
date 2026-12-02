@@ -1,7 +1,7 @@
 from datetime import datetime
 from eapp import db
-from models import SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, Ve, ChiTietHangVe, TuyenBay, SanBayTrungGian, \
-    DauMucTuyen, NhanVien
+from models import (SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, QuyDinh,
+                    Ve, ChiTietHangVe, TuyenBay, DauMucTuyen, SanBayTrungGian)
 
 
 def load_san_bay():
@@ -40,6 +40,9 @@ def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None)
             else:
                 id_den = str(dmt.sanBay_id)
                 ten_den = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+
+        if not id_di or not id_den:
+            continue
 
         # 2. Lọc theo điểm đi & điểm đến
         if diem_di and id_di != diem_di:
@@ -235,6 +238,7 @@ def nap_ds_chuyen_bay():
         })
 
     return ket_qua
+
 def tim_kiem_chuyen_bay(kw):
     tat_ca_cb = nap_ds_chuyen_bay()
     if not kw or not kw.strip():
@@ -284,6 +288,8 @@ def get_chuyen_bay_by_id(cb_id):
         'ghe_hang_ve': ghe_hang_ve,
         'ds_sbtg': ds_sbtg
     }
+
+
 def them_chuyen_bay(tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg=None):
     cb_moi = ChuyenBay(
         tuyenBay_id=int(tuyen_bay_id),
@@ -440,3 +446,199 @@ def cap_nhat_tuyen_bay(tb_id, diem_di_id, diem_den_id, don_gia):
         else:
             dmt.sanBay_id = int(diem_den_id)
     db.session.commit()
+
+def load_lich_bay():
+    ds_cb = ChuyenBay.query.order_by(ChuyenBay.id.desc()).all()
+    ket_qua = []
+
+    for cb in ds_cb:
+        ten_di, ten_den = '', ''
+        for dmt in cb.tuyenBay.dsDauMucTuyen:
+            if not dmt.diemDen:
+                ten_di = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+            else:
+                ten_den = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+
+        # Bỏ qua nếu chuyến bay không có đủ cả điểm đi và điểm đến
+        if not ten_di or not ten_den:
+            continue
+
+        ghe_hang_1, ghe_hang_2 = 0, 0
+        for ct in cb.dsChiTietHangVe:
+            if ct.hangVe_id == 1:
+                ghe_hang_1 = f"{ct.gheTrong}/{ct.tongGhe}"
+            elif ct.hangVe_id == 2:
+                ghe_hang_2 = f"{ct.gheTrong}/{ct.tongGhe}"
+
+        ket_qua.append({
+            'ma_cb': f"VNJET0{cb.id}",
+            'diem_di': ten_di,
+            'diem_den': ten_den,
+            'ngay_bay': cb.khoiHanh.strftime('%d/%m/%Y'),
+            'gio_bay': cb.khoiHanh.strftime('%H:%M'),
+            'thoi_gian_bay': cb.thoiGianBay,
+            'ghe_hang_1': ghe_hang_1,
+            'ghe_hang_2': ghe_hang_2
+        })
+
+    return ket_qua
+
+def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
+                 thoi_gian_bay, ghe_hang_1, ghe_hang_2,
+                 ds_sbtg=None, ds_tgd=None, nhan_vien_id=None):
+    if diem_di_id == diem_den_id:
+        raise Exception("Điểm đi và điểm đến không được trùng nhau!")
+
+    quy_dinh = QuyDinh.query.first()
+    tg_bay = int(thoi_gian_bay)
+
+    # 1. Kiểm tra quy định thời gian bay tối thiểu
+    if quy_dinh and quy_dinh.thoiGianBayToiThieu and tg_bay < quy_dinh.thoiGianBayToiThieu:
+        raise Exception(f"Thời gian bay tối thiểu phải từ {quy_dinh.thoiGianBayToiThieu} phút trở lên!")
+
+    # Lọc các dòng sân bay trung gian hợp lệ
+    ds_trung_gian_hop_le = []
+    if ds_sbtg and ds_tgd:
+        for sb_id, tgd in zip(ds_sbtg, ds_tgd):
+            if sb_id and tgd:
+                ds_trung_gian_hop_le.append((int(sb_id), int(tgd)))
+
+    # 2. Kiểm tra quy định sân bay trung gian và thời gian dừng
+    if quy_dinh:
+        if quy_dinh.sanBayTrungGianToiDa is not None and len(ds_trung_gian_hop_le) > quy_dinh.sanBayTrungGianToiDa:
+            raise Exception(f"Số sân bay trung gian tối đa chỉ được phép là {quy_dinh.sanBayTrungGianToiDa}!")
+
+        for _, tgd in ds_trung_gian_hop_le:
+            if quy_dinh.thoiGianDungToiThieu and tgd < quy_dinh.thoiGianDungToiThieu:
+                raise Exception(f"Thời gian dừng tối thiểu tại sân bay trung gian là {quy_dinh.thoiGianDungToiThieu} phút!")
+            if quy_dinh.thoiGianDungToiDa and tgd > quy_dinh.thoiGianDungToiDa:
+                raise Exception(f"Thời gian dừng tối đa tại sân bay trung gian là {quy_dinh.thoiGianDungToiDa} phút!")
+
+    # 3. Kiểm tra tổng số lượng ghế hạng 1 + hạng 2 so với quy định
+    g1 = int(ghe_hang_1)
+    g2 = int(ghe_hang_2)
+    if g1 < 0 or g2 < 0:
+        raise Exception("Số lượng ghế từng hạng không được nhỏ hơn 0!")
+
+    if quy_dinh and quy_dinh.soLuongHangVe is not None:
+        tong_quy_dinh = int(quy_dinh.soLuongHangVe)
+        if g1 + g2 > tong_quy_dinh:
+            raise Exception(f"Chuyến bay chỉ chứa tổng tối đa {tong_quy_dinh} ghế theo quy định!")
+
+    # 4. Tìm tuyến bay tương ứng với điểm đi và điểm đến (chưa có thì tự tạo mới)
+    tuyen_bay_id = None
+    for tb in TuyenBay.query.all():
+        id_di, id_den = None, None
+        for dmt in tb.dsDauMucTuyen:
+            if not dmt.diemDen:
+                id_di = str(dmt.sanBay_id)
+            else:
+                id_den = str(dmt.sanBay_id)
+        if id_di == str(diem_di_id) and id_den == str(diem_den_id):
+            tuyen_bay_id = tb.id
+            break
+
+    if not tuyen_bay_id:
+        gia_mac_dinh = float(quy_dinh.bangDonGiaVe) if (quy_dinh and quy_dinh.bangDonGiaVe) else 1000000
+        tb_moi = TuyenBay(donGia=gia_mac_dinh)
+        db.session.add(tb_moi)
+        db.session.flush()
+
+        db.session.add(DauMucTuyen(tuyenBay_id=tb_moi.id, sanBay_id=int(diem_di_id), diemDen=False))
+        db.session.add(DauMucTuyen(tuyenBay_id=tb_moi.id, sanBay_id=int(diem_den_id), diemDen=True))
+        tuyen_bay_id = tb_moi.id
+
+    # 5. Tạo chuyến bay mới
+    khoi_hanh = datetime.strptime(f"{ngay_bay} {gio_khoi_hanh}", "%Y-%m-%d %H:%M")
+    cb_moi = ChuyenBay(
+        khoiHanh=khoi_hanh,
+        thoiGianBay=tg_bay,
+        tuyenBay_id=tuyen_bay_id,
+        nhanVien_id=nhan_vien_id
+    )
+    db.session.add(cb_moi)
+    db.session.flush()
+
+    # 6. Thêm chi tiết ghế hạng 1 và hạng 2
+    db.session.add(ChiTietHangVe(chuyenBay_id=cb_moi.id, hangVe_id=1, tongGhe=g1, gheTrong=g1))
+    db.session.add(ChiTietHangVe(chuyenBay_id=cb_moi.id, hangVe_id=2, tongGhe=g2, gheTrong=g2))
+
+    # 7. Thêm danh sách sân bay trung gian (nếu có)
+    da_chon = {int(diem_di_id), int(diem_den_id)}
+    for sb_id, tgd in ds_trung_gian_hop_le:
+        if sb_id in da_chon:
+            raise Exception("Sân bay trung gian không được trùng điểm đi, điểm đến hoặc lặp lại!")
+        da_chon.add(sb_id)
+        db.session.add(SanBayTrungGian(
+            chuyenBay_id=cb_moi.id,
+            sanBay_id=sb_id,
+            thoiGianDung=tgd
+        ))
+
+    db.session.commit()
+    return cb_moi
+def load_quy_dinh():
+    return QuyDinh.query.first()
+
+
+def cap_nhat_quy_dinh(tg_bay_toi_thieu, so_sb_trung_gian_toi_da,
+                      tg_dung_toi_thieu, tg_dung_toi_da,
+                      tg_dat_ve_cham_nhat, tg_ban_ve_cham_nhat,
+                      so_luong_hang_ve, don_gia_ve):
+    tg_dung_min = int(tg_dung_toi_thieu)
+    tg_dung_max = int(tg_dung_toi_da)
+    if tg_dung_min > tg_dung_max:
+        raise Exception("Thời gian dừng tối thiểu không được lớn hơn thời gian dừng tối đa!")
+
+    sl_hang_ve = int(so_luong_hang_ve)
+    gia_ve = float(don_gia_ve)
+    if sl_hang_ve <= 0 or gia_ve < 0:
+        raise Exception("Số lượng hạng vé và đơn giá vé phải hợp lệ!")
+
+    qd = QuyDinh.query.first()
+    if not qd:
+        qd = QuyDinh(id=1)
+        db.session.add(qd)
+
+    qd.thoiGianBayToiThieu = int(tg_bay_toi_thieu)
+    qd.sanBayTrungGianToiDa = int(so_sb_trung_gian_toi_da)
+    qd.thoiGianDungToiThieu = tg_dung_min
+    qd.thoiGianDungToiDa = tg_dung_max
+    qd.soGioDatTruoc = int(tg_dat_ve_cham_nhat)
+    qd.soGioBanTruoc = int(tg_ban_ve_cham_nhat)
+    qd.soLuongHangVe = sl_hang_ve
+    qd.bangDonGiaVe = gia_ve
+
+    db.session.commit()
+    return qd
+
+def cap_nhat_san_bay(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia):
+    ds_hien_tai = {str(sb.id): sb for sb in SanBay.query.all()}
+    ids_giu_lai = set()
+
+    # 1. Cập nhật sân bay cũ hoặc thêm sân bay mới
+    for sb_id, tp, ten, qg in zip(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia):
+        tp = tp.strip()
+        ten = ten.strip()
+        qg = qg.strip()
+        if not tp or not ten or not qg:
+            continue
+
+        if sb_id and sb_id in ds_hien_tai:
+            sb = ds_hien_tai[sb_id]
+            sb.thanhPho = tp
+            sb.tenSanBay = ten
+            sb.quocGia = qg
+            ids_giu_lai.add(sb_id)
+        else:
+            db.session.add(SanBay(thanhPho=tp, tenSanBay=ten, quocGia=qg))
+
+    # 2. Xóa thẳng các sân bay đã bấm Xóa trên giao diện
+    for sb_id, sb in ds_hien_tai.items():
+        if sb_id not in ids_giu_lai:
+            DauMucTuyen.query.filter_by(sanBay_id=sb.id).delete()
+            SanBayTrungGian.query.filter_by(sanBay_id=sb.id).delete()
+            db.session.delete(sb)
+
+    db.session.commit()
+    return "Cập nhật danh sách sân bay thành công!"

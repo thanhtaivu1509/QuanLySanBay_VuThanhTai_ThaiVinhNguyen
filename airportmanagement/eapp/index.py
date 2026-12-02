@@ -125,9 +125,40 @@ def employees_banve():
                            msg=msg,
                            err_msg=err_msg)
 
-@app.route('/employees/laplich')
+@app.route('/employees/laplich', methods=['GET', 'POST'])
 def employees_laplich():
-    return render_template('employees_laplich.html')
+    msg = None
+    err_msg = None
+
+    if request.method == 'POST':
+        try:
+            diem_di = request.form.get('diem_di')
+            diem_den = request.form.get('diem_den')
+            ngay_bay = request.form.get('ngay_bay')
+            gio_khoi_hanh = request.form.get('gio_khoi_hanh')
+            thoi_gian_bay = request.form.get('thoi_gian_bay')
+            ghe_hang_1 = request.form.get('ghe_hang_1')
+            ghe_hang_2 = request.form.get('ghe_hang_2')
+            ds_sbtg = request.form.getlist('san_bay_trung_gian[]')
+            ds_tgd = request.form.getlist('thoi_gian_dung[]')
+
+            nhan_vien_id = current_user.nhanVien_id if current_user.is_authenticated else None
+
+            dao.them_lich_bay(diem_di, diem_den, ngay_bay, gio_khoi_hanh,
+                              thoi_gian_bay, ghe_hang_1, ghe_hang_2,
+                              ds_sbtg, ds_tgd, nhan_vien_id)
+            msg = 'Lưu lịch bay thành công!'
+        except Exception as ex:
+            err_msg = f'Lỗi: {str(ex)}'
+
+    san_bays = dao.load_san_bay()
+    ds_cb = dao.load_lich_bay()
+
+    return render_template('employees_laplich.html',
+                           san_bays=san_bays,
+                           ds_cb=ds_cb,
+                           msg=msg,
+                           err_msg=err_msg)
 
 @app.route('/admin/xembieudo')
 def admin_xembieudo():
@@ -259,9 +290,44 @@ def admin_capnhattuyenbay(tb_id):
     san_bays = dao.load_san_bay()
     return render_template('admin_capnhattuyenbay.html', tb=tb, san_bays=san_bays, err_msg=err_msg)
 
-@app.route('/admin/thayquydinh')
+@app.route('/admin/thayquydinh', methods=['GET', 'POST'])
 def admin_thayquydinh():
-     return render_template('admin_thayquydinh.html')
+    msg = None
+    err_msg = None
+
+    if request.method == 'POST':
+        action = request.form.get('action')
+        try:
+            if action == 'quy_dinh_chung':
+                dao.cap_nhat_quy_dinh(
+                    request.form.get('tg_bay_toi_thieu'),
+                    request.form.get('so_sb_trung_gian_toi_da'),
+                    request.form.get('tg_dung_toi_thieu'),
+                    request.form.get('tg_dung_toi_da'),
+                    request.form.get('tg_dat_ve_cham_nhat'),
+                    request.form.get('tg_ban_ve_cham_nhat'),
+                    request.form.get('so_luong_hang_ve'),
+                    request.form.get('don_gia_ve')
+                )
+                msg = 'Cập nhật quy định chung thành công!'
+
+
+            elif action == 'cap_nhat_san_bay':
+                ds_id = request.form.getlist('san_bay_id[]')
+                ds_thanh_pho = request.form.getlist('thanh_pho[]')
+                ds_ten_san_bay = request.form.getlist('ten_san_bay[]')
+                ds_quoc_gia = request.form.getlist('quoc_gia[]')
+                msg = dao.cap_nhat_san_bay(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia)
+        except Exception as ex:
+            err_msg = f'Lỗi: {str(ex)}'
+
+    quy_dinh = dao.load_quy_dinh()
+    san_bays = dao.load_san_bay()
+    return render_template('admin_thayquydinh.html',
+                           quy_dinh=quy_dinh,
+                           san_bays=san_bays,
+                           msg=msg,
+                           err_msg=err_msg)
 
 if __name__ == '__main__':
     with app.app_context():
