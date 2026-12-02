@@ -1,3 +1,5 @@
+import json
+from datetime import datetime
 from flask import render_template, request, redirect, url_for
 from flask_login import login_user, current_user
 from eapp import app, login_manager
@@ -160,14 +162,6 @@ def employees_laplich():
                            msg=msg,
                            err_msg=err_msg)
 
-@app.route('/admin/xembieudo')
-def admin_xembieudo():
-     return render_template('admin_xembieudo.html')
-
-@app.route('/admin/xembang')
-def admin_xembang():
-     return render_template('admin_xembang.html')
-
 @app.route('/admin/quanlychuyenbay', methods=['GET', 'POST'])
 def admin_quanlychuyenbay():
     msg, err_msg = None, None
@@ -328,6 +322,52 @@ def admin_thayquydinh():
                            san_bays=san_bays,
                            msg=msg,
                            err_msg=err_msg)
+
+@app.route('/admin/xembang', methods=['GET', 'POST'])
+def admin_xembang():
+    now = datetime.now()
+    thang = request.form.get('thang', now.month)
+    nam = request.form.get('nam', now.year)
+
+    ds_thong_ke = []
+    tong_doanh_thu = 0
+
+    if request.method == 'POST':
+        ds_thong_ke, tong_doanh_thu = dao.thong_ke_doanh_thu(thang=thang, nam=nam)
+
+    return render_template('admin_xembang.html',
+                           ds_thong_ke=ds_thong_ke,
+                           tong_doanh_thu=tong_doanh_thu,
+                           thang=int(thang),
+                           nam=int(nam))
+
+@app.route('/admin/xembieudo', methods=['GET', 'POST'])
+def admin_xembieudo():
+    now = datetime.now()
+    thang = int(request.form.get('thang', now.month))
+    nam = int(request.form.get('nam', now.year))
+    hinh_dang = request.form.get('hinh_dang', 'bar')       # 'bar' (cột) hoặc 'pie' (tròn)
+    dang_so_lieu = request.form.get('dang_so_lieu', 'vnd') # 'vnd' hoặc 'percent'
+
+    ds_thong_ke = []
+    if request.method == 'POST':
+        ds_thong_ke, _ = dao.thong_ke_doanh_thu(thang=thang, nam=nam)
+
+    # Tách dữ liệu thành các mảng đơn giản để đưa vào Chart.js
+    labels = [item['tuyen_bay'] for item in ds_thong_ke]
+    data_values = [
+        item['doanh_thu'] if dang_so_lieu == 'vnd' else item['ty_le']
+        for item in ds_thong_ke
+    ]
+
+    return render_template('admin_xembieudo.html',
+                           thang=thang,
+                           nam=nam,
+                           hinh_dang=hinh_dang,
+                           dang_so_lieu=dang_so_lieu,
+                           labels_json=json.dumps(labels),
+                           data_json=json.dumps(data_values),
+                           da_ve=(request.method == 'POST'))
 
 if __name__ == '__main__':
     with app.app_context():

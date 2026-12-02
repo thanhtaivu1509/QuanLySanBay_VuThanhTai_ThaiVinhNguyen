@@ -1,36 +1,103 @@
 {% extends 'layout/admin_base2.html' %}
 {% block content %}
 
-<div class="container pt-5">
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;">
-        <form class="d-flex justify-content-center align-items-end gap-3 mb-3">
+<div class="container pt-4">
+    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="min-height: 600px;">
+
+        <!-- Thanh tùy chọn vẽ biểu đồ -->
+        <form method="POST" class="d-flex flex-wrap justify-content-center align-items-end gap-3 mb-4">
             <div>
-                <label class="form-label small"><strong>Hình dạng</strong></label>
-                <select class="form-select form-select-sm w-auto fw-bold" required>
-                    <option disabled hidden selected value="">Chọn hình dạng</option>
-                    <option>Tròn</option>
-                    <option>Cột</option>
+                <label class="form-label fw-bold mb-1">Tháng</label>
+                <select name="thang" class="form-select">
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == thang %}selected{% endif %}>Tháng {{ m }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
             <div>
-                <label class="form-label small"><strong>Dạng số liệu</strong></label>
-                <select class="form-select form-select-sm w-auto fw-bold" required>
-                    <option disabled hidden selected value="">Chọn dạng số liệu</option>
-                    <option>Phần trăm (%)</option>
-                    <option>Số lượng (VNĐ)</option>
+                <label class="form-label fw-bold mb-1">Năm</label>
+                <input type="number" name="nam" value="{{ nam }}" class="form-control" style="width: 100px;" required>
+            </div>
+
+            <div>
+                <label class="form-label fw-bold mb-1">Hình dạng</label>
+                <select name="hinh_dang" class="form-select" required>
+                    <option value="bar" {% if hinh_dang == 'bar' %}selected{% endif %}>Biểu đồ cột</option>
+                    <option value="pie" {% if hinh_dang == 'pie' %}selected{% endif %}>Biểu đồ tròn</option>
                 </select>
             </div>
+
             <div>
-                <button type="submit" class="btn btn-primary mt-4" type="button">Vẽ</button>
+                <label class="form-label fw-bold mb-1">Dạng số liệu</label>
+                <select name="dang_so_lieu" class="form-select" required>
+                    <option value="vnd" {% if dang_so_lieu == 'vnd' %}selected{% endif %}>Doanh thu (VNĐ)</option>
+                    <option value="percent" {% if dang_so_lieu == 'percent' %}selected{% endif %}>Tỷ lệ (%)</option>
+                </select>
             </div>
+
+            <button type="submit" class="btn btn-primary px-4 fw-bold">Vẽ</button>
         </form>
-        <div class="flex-grow-1 position-relative" style="min-height: 0;">
-            <img src="https://imgs.search.brave.com/GJyTOiMgC5q0ISLCXURJzPB212tL1QZ7lug2iMToU3U/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuYWxwaGFjb2Rl/cnMuY29tLzEzMS90/aHVtYmJpZy0xMzEx/OTUxLndlYnA"
-                 alt="Biểu đồ"
-                 class="position-absolute top-0 start-0 w-100 h-100"
-                 style="object-fit: contain;">
+
+        <!-- Khu vực hiển thị biểu đồ -->
+        <div class="mx-auto my-auto" style="width: 100%; max-width: 750px;">
+            {% if da_ve %}
+                <h5 class="text-center fw-bold mb-3">
+                    THỐNG KÊ DOANH THU THÁNG {{ "%02d"|format(thang) }}/{{ nam }}
+                </h5>
+                <div style="max-height: 420px;" class="d-flex justify-content-center">
+                    <canvas id="myChart"
+                            data-type="{{ hinh_dang }}"
+                            data-unit="{{ 'VNĐ' if dang_so_lieu == 'vnd' else '%' }}"
+                            data-labels="{{ labels_json }}"
+                            data-values="{{ data_json }}">
+                    </canvas>
+                </div>
+            {% else %}
+                <p class="text-center text-muted">Chọn tháng, năm, dạng biểu đồ rồi nhấn <b>Vẽ</b> để hiển thị.</p>
+            {% endif %}
         </div>
+
     </div>
 </div>
+
+<!-- Nhúng thư viện Chart.js chuẩn từ trang chủ Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('myChart');
+
+    if (ctx) {
+        const chartType = ctx.dataset.type;
+        const unit = ctx.dataset.unit;
+        const labels = JSON.parse(ctx.dataset.labels);
+        const values = JSON.parse(ctx.dataset.values);
+
+        new Chart(ctx, {
+            type: chartType,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (' + unit + ')',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(255, 206, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159, 64, 0.7)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: chartType === 'bar' ? {
+                    y: { beginAtZero: true }
+                } : {}
+            }
+        });
+    }
+</script>
+
 {% endblock %}

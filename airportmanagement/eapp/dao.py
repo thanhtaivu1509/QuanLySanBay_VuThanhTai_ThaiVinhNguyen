@@ -1,4 +1,5 @@
 from datetime import datetime
+
 from eapp import db
 from models import (SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, QuyDinh,
                     Ve, ChiTietHangVe, TuyenBay, DauMucTuyen, SanBayTrungGian)
@@ -7,8 +8,6 @@ from models import (SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, QuyDinh,
 def load_san_bay():
     return SanBay.query.all()
 
-def load_nhan_vien():
-    return NhanVien.query.all()
 
 def load_hang_ve():
     return HangVe.query.all()
@@ -132,6 +131,7 @@ def xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_i
     db.session.commit()
     return ve_moi
 
+
 def tim_ve(diem_di=None, diem_den=None, ngay_di=None):
     ds_cb = ChuyenBay.query.all()
     ket_qua = []
@@ -201,6 +201,7 @@ def get_thong_tin_ve(chuyen_bay_id, hang_ve_id):
         'gia_ve': gia_ve
     }
 
+
 def nap_ds_chuyen_bay():
     ds_cb = ChuyenBay.query.all()
     ket_qua = []
@@ -239,6 +240,7 @@ def nap_ds_chuyen_bay():
 
     return ket_qua
 
+
 def tim_kiem_chuyen_bay(kw):
     tat_ca_cb = nap_ds_chuyen_bay()
     if not kw or not kw.strip():
@@ -253,6 +255,8 @@ def tim_kiem_chuyen_bay(kw):
             ket_qua.append(cb)
 
     return ket_qua
+
+
 def xoa_chuyen_bay(cb_id):
     cb = ChuyenBay.query.get(int(cb_id))
     if not cb:
@@ -265,6 +269,8 @@ def xoa_chuyen_bay(cb_id):
 
     db.session.delete(cb)
     db.session.commit()
+
+
 def get_chuyen_bay_by_id(cb_id):
     cb = ChuyenBay.query.get(int(cb_id))
     if not cb:
@@ -322,6 +328,8 @@ def them_chuyen_bay(tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg=
                 ))
 
     db.session.commit()
+
+
 def cap_nhat_chuyen_bay(cb_id, tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe_moi, ds_sbtg=None):
     cb = ChuyenBay.query.get(int(cb_id))
     cb.tuyenBay_id = int(tuyen_bay_id)
@@ -377,6 +385,8 @@ def nap_ds_tuyen_bay():
         })
 
     return ket_qua
+
+
 def tim_kiem_tuyen_bay(kw):
     tat_ca_tb = nap_ds_tuyen_bay()
     if not kw or not kw.strip():
@@ -391,6 +401,8 @@ def tim_kiem_tuyen_bay(kw):
             ket_qua.append(tb)
 
     return ket_qua
+
+
 def xoa_tuyen_bay(tb_id):
     tb = TuyenBay.query.get(int(tb_id))
     if not tb:
@@ -402,6 +414,8 @@ def xoa_tuyen_bay(tb_id):
 
     db.session.delete(tb)
     db.session.commit()
+
+
 def get_tuyen_bay_by_id(tb_id):
     tb = TuyenBay.query.get(int(tb_id))
     if not tb:
@@ -419,6 +433,8 @@ def get_tuyen_bay_by_id(tb_id):
         'diem_den_id': diem_den_id,
         'don_gia': int(tb.donGia)
     }
+
+
 def them_tuyen_bay(diem_di_id, diem_den_id, don_gia):
     if str(diem_di_id) == str(diem_den_id):
         raise Exception("Điểm đi và điểm đến không được trùng nhau!")
@@ -434,6 +450,8 @@ def them_tuyen_bay(diem_di_id, diem_den_id, don_gia):
 
     db.session.add_all([dau_muc_di, dau_muc_den])
     db.session.commit()
+
+
 def cap_nhat_tuyen_bay(tb_id, diem_di_id, diem_den_id, don_gia):
     if str(diem_di_id) == str(diem_den_id):
         raise Exception("Điểm đi và điểm đến không được trùng nhau!")
@@ -446,6 +464,7 @@ def cap_nhat_tuyen_bay(tb_id, diem_di_id, diem_den_id, don_gia):
         else:
             dmt.sanBay_id = int(diem_den_id)
     db.session.commit()
+
 
 def load_lich_bay():
     ds_cb = ChuyenBay.query.order_by(ChuyenBay.id.desc()).all()
@@ -483,9 +502,10 @@ def load_lich_bay():
 
     return ket_qua
 
+
 def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
-                 thoi_gian_bay, ghe_hang_1, ghe_hang_2,
-                 ds_sbtg=None, ds_tgd=None, nhan_vien_id=None):
+                  thoi_gian_bay, ghe_hang_1, ghe_hang_2,
+                  ds_sbtg=None, ds_tgd=None, nhan_vien_id=None):
     if diem_di_id == diem_den_id:
         raise Exception("Điểm đi và điểm đến không được trùng nhau!")
 
@@ -510,7 +530,8 @@ def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
 
         for _, tgd in ds_trung_gian_hop_le:
             if quy_dinh.thoiGianDungToiThieu and tgd < quy_dinh.thoiGianDungToiThieu:
-                raise Exception(f"Thời gian dừng tối thiểu tại sân bay trung gian là {quy_dinh.thoiGianDungToiThieu} phút!")
+                raise Exception(
+                    f"Thời gian dừng tối thiểu tại sân bay trung gian là {quy_dinh.thoiGianDungToiThieu} phút!")
             if quy_dinh.thoiGianDungToiDa and tgd > quy_dinh.thoiGianDungToiDa:
                 raise Exception(f"Thời gian dừng tối đa tại sân bay trung gian là {quy_dinh.thoiGianDungToiDa} phút!")
 
@@ -577,6 +598,8 @@ def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
 
     db.session.commit()
     return cb_moi
+
+
 def load_quy_dinh():
     return QuyDinh.query.first()
 
@@ -612,6 +635,7 @@ def cap_nhat_quy_dinh(tg_bay_toi_thieu, so_sb_trung_gian_toi_da,
     db.session.commit()
     return qd
 
+
 def cap_nhat_san_bay(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia):
     ds_hien_tai = {str(sb.id): sb for sb in SanBay.query.all()}
     ids_giu_lai = set()
@@ -642,3 +666,47 @@ def cap_nhat_san_bay(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia):
 
     db.session.commit()
     return "Cập nhật danh sách sân bay thành công!"
+
+def thong_ke_doanh_thu(thang=None, nam=None):
+    ds_tb = TuyenBay.query.all()
+    ket_qua = []
+    tong_doanh_thu_chung = 0
+
+    for tb in ds_tb:
+        # 1. Lấy tên điểm đi & điểm đến
+        ten_di, ten_den = '', ''
+        for dmt in tb.dsDauMucTuyen:
+            if not dmt.diemDen:
+                ten_di = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+            else:
+                ten_den = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+
+        # 2. Lọc chuyến bay thuộc tháng/năm được chọn
+        doanh_thu_tuyen = 0
+        so_luot_bay = 0
+
+        for cb in tb.dsChuyenBay:
+            if thang and cb.khoiHanh.month != int(thang):
+                continue
+            if nam and cb.khoiHanh.year != int(nam):
+                continue
+
+            so_luot_bay += 1
+            for v in cb.dsVe:
+                doanh_thu_tuyen += float(v.giaVe)
+
+        tong_doanh_thu_chung += doanh_thu_tuyen
+        ket_qua.append({
+            'tuyen_bay': f"{ten_di} - {ten_den}",
+            'doanh_thu': int(doanh_thu_tuyen),
+            'so_luot_bay': so_luot_bay
+        })
+
+    # 3. Tính tỷ lệ (%) doanh thu
+    for item in ket_qua:
+        if tong_doanh_thu_chung > 0:
+            item['ty_le'] = round((item['doanh_thu'] / tong_doanh_thu_chung) * 100, 2)
+        else:
+            item['ty_le'] = 0
+
+    return ket_qua, int(tong_doanh_thu_chung)

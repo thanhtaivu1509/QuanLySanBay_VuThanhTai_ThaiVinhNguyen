@@ -1,14 +1,86 @@
 {% extends 'layout/admin_base2.html' %}
 {% block content %}
-<style>
-    html, body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-    }
-</style>
 
-<div class="container pt-3">
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;"</div>
+<div class="container pt-4">
+    <div class="bg-white rounded shadow p-5" style="min-height: 600px;">
+
+        <!-- Thanh chọn tháng và nút Thống kê -->
+        <form method="POST" class="d-flex justify-content-center align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <label class="fw-bold text-nowrap">Tháng:</label>
+                <select name="thang" class="form-select form-select-sm" style="width: 90px;">
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == thang %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <label class="fw-bold text-nowrap">Năm:</label>
+                <input type="number" name="nam" value="{{ nam }}" class="form-control form-control-sm" style="width: 100px;" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">Thống kê</button>
+        </form>
+
+        <!-- Bảng báo cáo doanh thu theo mẫu -->
+        <table class="table table-bordered border-dark text-center align-middle mx-auto" style="max-width: 900px;">
+            <thead>
+                <tr>
+                    <th colspan="5" class="fs-5 fw-bold py-2">BÁO CÁO DOANH THU THEO THÁNG</th>
+                </tr>
+                <tr>
+                    <th colspan="5" class="fw-bold py-2">
+                        Tháng: {{ "%02d"|format(thang) }}/{{ nam }}
+                    </th>
+                </tr>
+                <tr class="fw-bold">
+                    <th style="width: 8%;">STT</th>
+                    <th style="width: 37%;">Tuyến bay</th>
+                    <th style="width: 23%;">Doanh thu</th>
+                    <th style="width: 16%;">Số lượt bay</th>
+                    <th style="width: 16%;">Tỷ lệ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if ds_thong_ke %}
+                    {% for tk in ds_thong_ke %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ tk.tuyen_bay }}</td>
+                        <td>{{ "{:,}".format(tk.doanh_thu) }} VNĐ</td>
+                        <td>{{ tk.so_luot_bay }}</td>
+                        <td>{{ tk.ty_le }}%</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Hiển thị sẵn 2 dòng mẫu trống khi mới vào trang -->
+                    <tr>
+                        <td>1</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                {% endif %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="text-start fw-bold px-3 py-2">
+                        Tổng doanh thu: {{ "{:,}".format(tong_doanh_thu) ~ ' VNĐ' if ds_thong_ke else '' }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
 </div>
+
 {% endblock %}
