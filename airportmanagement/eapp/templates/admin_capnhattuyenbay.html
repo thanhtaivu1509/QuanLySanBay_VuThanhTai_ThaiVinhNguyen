@@ -1,0 +1,47 @@
+{% extends 'layout/admin_base2.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="border rounded p-4 shadow bg-white mx-auto" style="max-width: 600px;">
+        <h4 class="text-center fw-bold mb-4">CẬP NHẬT TUYẾN BAY ({{ tb.ma_tb }})</h4>
+
+        {% if err_msg %}
+        <div class="alert alert-danger text-center">{{ err_msg }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Điểm đi</label>
+                <select class="form-select" name="diem_di_id" required>
+                    {% for sb in san_bays %}
+                    <option value="{{ sb.id }}" {% if sb.id == tb.diem_di_id %}selected{% endif %}>
+                        {{ sb.thanhPho }} ({{ sb.tenSanBay }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Điểm đến</label>
+                <select class="form-select" name="diem_den_id" required>
+                    {% for sb in san_bays %}
+                    <option value="{{ sb.id }}" {% if sb.id == tb.diem_den_id %}selected{% endif %}>
+                        {{ sb.thanhPho }} ({{ sb.tenSanBay }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Đơn giá cơ bản (VNĐ)</label>
+                <input type="number" class="form-control" name="don_gia" value="{{ tb.don_gia }}" min="0" required>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ url_for('admin_quanlytuyenbay') }}" class="btn btn-secondary">Hủy</a>
+                <button type="submit" class="btn btn-primary">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

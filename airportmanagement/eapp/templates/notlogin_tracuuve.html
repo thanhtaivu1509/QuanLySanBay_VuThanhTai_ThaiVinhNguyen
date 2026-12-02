@@ -2,8 +2,53 @@
 {% block content %}
 
 <div class="container pt-3">
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;">
+    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="min-height: 600px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Danh sách vé</h4>
+        </div>
 
+        {% if ds_ve %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã chuyến</th>
+                        <th>Điểm đi</th>
+                        <th>Điểm đến</th>
+                        <th>Ngày giờ khởi hành</th>
+                        <th>Hạng vé</th>
+                        <th>Giá vé</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in ds_ve %}
+                    <tr>
+                        <td><span class="badge bg-primary">{{ v.ma_cb }}</span></td>
+                        <td class="fw-bold">{{ v.diem_di }}</td>
+                        <td class="fw-bold">{{ v.diem_den }}</td>
+                        <td>{{ v.ngay_gio_khoi_hanh }}</td>
+                        <td>
+                            {{ v.ten_hang_ve }}
+                            <div class="small text-success">(Còn {{ v.ghe_trong }} ghế)</div>
+                        </td>
+                        <td class="fw-bold text-danger">{{ "{:,}".format(v.gia_ve) }} VNĐ</td>
+                        <td>
+                            <a href="{{ url_for('notlogin_datve', chuyen_bay_id=v.chuyen_bay_id, hang_ve_id=v.hang_ve_id)}}"
+                               class="btn btn-primary btn-sm">
+                                Chọn vé
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning text-center my-auto">
+            Không tìm thấy chuyến bay theo yêu cầu của bạn
+        </div>
+        {% endif %}
     </div>
 </div>
 

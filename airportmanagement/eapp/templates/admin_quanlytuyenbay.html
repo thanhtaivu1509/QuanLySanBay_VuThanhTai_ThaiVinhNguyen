@@ -1,14 +1,39 @@
 {% extends 'layout/admin_base1.html' %}
 {% block content %}
-<style>
-    html, body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-    }
-</style>
-
 <div class="container pt-3">
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;"</div>
+    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="min-height: 600px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">DANH SÁCH TUYẾN BAY</h4>
+        </div>
+
+        {% if ds_tb %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã tuyến</th>
+                        <th>Điểm đi</th>
+                        <th>Điểm đến</th>
+                        <th>Đơn giá cơ bản</th>
+                        <th>Số chuyến bay</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tb in ds_tb %}
+                    <tr style="cursor: pointer;" onclick="chonDong(this, '{{ tb.id }}')">
+                        <td><span class="badge bg-primary">{{ tb.ma_tb }}</span></td>
+                        <td class="fw-bold">{{ tb.diem_di }}</td>
+                        <td class="fw-bold">{{ tb.diem_den }}</td>
+                        <td class="text-danger fw-bold">{{ "{:,}".format(tb.don_gia) }} VNĐ</td>
+                        <td>{{ tb.so_chuyen_bay }} chuyến</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted my-auto">Không tìm thấy tuyến bay</p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

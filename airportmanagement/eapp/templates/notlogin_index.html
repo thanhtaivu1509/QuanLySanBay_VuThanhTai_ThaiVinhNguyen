@@ -17,14 +17,6 @@
             {% endfor %}
         </select>
 
-        <select name="so_luong" class="form-select mb-3" required>
-            <option disabled hidden selected value="">Số lượng hành khách</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-        </select>
-
         <input class="form-control mb-3" id="ngaydi" name="ngaydi" onblur="if(!this.value) this.type='text'"
                onfocus="this.type='date'; this.min=new Date().toLocaleDateString('en-CA');"
                placeholder="Chọn ngày đi"
@@ -33,4 +25,5 @@
         <button class="btn btn-primary" type="submit">Xác nhận</button>
     </form>
 </div>
+
 {% endblock %}

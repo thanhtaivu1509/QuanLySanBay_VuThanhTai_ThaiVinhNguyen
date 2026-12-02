@@ -13,7 +13,7 @@
                 </li>
                 <li class="nav-item">
                     <div class="dropdown">
-                        <button type="button" class="btn dropdown-toggle text-white" data-bs-toggle="dropdown">
+                        <button class="btn dropdown-toggle text-white" data-bs-toggle="dropdown" type="button">
                             Thống kê báo cáo
                         </button>
                         <ul class="dropdown-menu">
@@ -24,26 +24,36 @@
                 </li>
                 <li class="nav-item">
                     <div class="dropdown">
-                        <button type="button" class="btn dropdown-toggle text-white" data-bs-toggle="dropdown">
+                        <button class="btn dropdown-toggle text-white" data-bs-toggle="dropdown" type="button">
                             Quản lý
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('admin_quanlychuyenbay') }}">Chuyến bay</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_quanlychuyenbay') }}">Chuyến bay</a>
+                            </li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_quanlytuyenbay') }}">Tuyến bay</a></li>
                         </ul>
                     </div>
                 </li>
                 <li class="nav-item">
-                    <form class="d-flex align-items-center gap-2    ">
-                        <input class="form-control me-2" type="text" placeholder="Tìm chuyến bay">
-                        <button class="btn btn-primary text-nowrap" type="button">Thêm</button>
-                        <button class="btn btn-primary text-nowrap" type="button">Xóa</button>
-                        <button class="btn btn-primary text-nowrap" type="button">Cập nhật</button>
+                    <form action="" class="d-flex align-items-center gap-2" method="GET">
+                        <input class="form-control me-2" name="kw" placeholder="Tìm kiếm..." type="text"
+                               value="{{ kw or '' }}">
+                        <button class="btn btn-primary text-nowrap" type="button" onclick="diToiTrangThem()">Thêm</button>
+                        <button class="btn btn-danger text-nowrap" onclick="xacNhanXoa()" type="button">Xóa</button>
+                        <!-- Nút Cập nhật trên navbar -->
+                        <button class="btn btn-primary text-nowrap" onclick="diToiTrangCapNhat()" type="button">Cập
+                            nhật
+                        </button>
+                    </form>
+
+                    <!-- Form ẩn gửi ID dòng đang chọn để xóa -->
+                    <form action="" id="form-xoa" method="POST" style="display: none;">
+                        <input id="selected_id" name="selected_id" type="hidden">
                     </form>
                 </li>
             </ul>
             <div class="dropdown">
-                <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
+                <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" type="button">
                     <strong>Hữu Thành</strong> (Admin)
                 </button>
                 <ul class="dropdown-menu">
@@ -53,3 +63,57 @@
         </div>
     </div>
 </nav>
+
+{% if msg %}
+<div data-text="{{ msg }}" id="flash-msg" style="display: none;"></div>
+{% endif %}
+{% if err_msg %}
+<div data-text="{{ err_msg }}" id="flash-err" style="display: none;"></div>
+{% endif %}
+
+<script>
+    function chonDong(dongTr, id) {
+        document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('table-warning'));
+        dongTr.classList.add('table-warning');
+        document.getElementById('selected_id').value = id;
+    }
+
+    function xacNhanXoa() {
+        const id = document.getElementById('selected_id').value;
+        if (!id) {
+            alert('Vui lòng chọn dòng để xóa!');
+            return;
+        }
+        if (confirm('Bạn chắc chắn muốn xóa?')) {
+            document.getElementById('form-xoa').submit();
+        }
+    }
+
+    const msgEl = document.getElementById('flash-msg');
+    if (msgEl) alert(msgEl.dataset.text);
+
+    const errEl = document.getElementById('flash-err');
+    if (errEl) alert(errEl.dataset.text);
+
+    // Thêm vào trong thẻ <script> ở cuối file admin_header1.html
+    function diToiTrangCapNhat() {
+        const id = document.getElementById('selected_id').value;
+        if (!id) {
+            alert('Vui lòng bấm chọn 1 dòng trong danh sách trước khi cập nhật!');
+            return;
+        }
+
+        if (window.location.pathname.includes('quanlytuyenbay')) {
+            window.location.href = '/admin/capnhattuyenbay/' + id;
+        } else if (window.location.pathname.includes('quanlychuyenbay')) {
+            window.location.href = '/admin/capnhatchuyenbay/' + id;
+        }
+    }
+    function diToiTrangThem() {
+    if (window.location.pathname.includes('quanlytuyenbay')) {
+        window.location.href = '/admin/themtuyenbay';
+    } else if (window.location.pathname.includes('quanlychuyenbay')) {
+        window.location.href = '/admin/themchuyenbay';
+    }
+}
+</script>

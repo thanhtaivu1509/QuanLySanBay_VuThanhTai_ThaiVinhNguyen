@@ -1,15 +1,44 @@
 {% extends 'layout/admin_base1.html' %}
 
 {% block content %}
-<style>
-    html, body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-    }
-</style>
-
 <div class="container pt-3">
-    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="height: 600px;"></div>
+    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="min-height: 600px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">DANH SÁCH CHUYẾN BAY</h4>
+        </div>
+
+        {% if ds_cb %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã CB</th>
+                        <th>Điểm đi</th>
+                        <th>Điểm đến</th>
+                        <th>Khởi hành</th>
+                        <th>Thời gian bay</th>
+                        <th>Sân bay trung gian</th>
+                        <th>Tình trạng ghế</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cb in ds_cb %}
+                    <tr style="cursor: pointer;" onclick="chonDong(this, '{{ cb.id }}')">
+                        <td><span class="badge bg-primary">{{ cb.ma_cb }}</span></td>
+                        <td class="fw-bold">{{ cb.diem_di }}</td>
+                        <td class="fw-bold">{{ cb.diem_den }}</td>
+                        <td>{{ cb.ngay_gio }}</td>
+                        <td>{{ cb.thoi_gian_bay }} phút</td>
+                        <td>{{ cb.trung_gian }}</td>
+                        <td>{{ cb.chi_tiet_ghe }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted my-auto">Không tìm thấy chuyến bay</p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

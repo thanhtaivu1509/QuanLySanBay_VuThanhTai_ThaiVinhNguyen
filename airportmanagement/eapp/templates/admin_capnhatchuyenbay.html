@@ -1,0 +1,132 @@
+{% extends 'layout/admin_base2.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="border rounded p-4 shadow bg-white mx-auto" style="max-width: 750px;">
+        <h4 class="text-center fw-bold mb-4">CẬP NHẬT CHUYẾN BAY ({{ cb.ma_cb }})</h4>
+
+        {% if err_msg %}
+        <div class="alert alert-danger text-center">{{ err_msg }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Tuyến bay</label>
+                <select class="form-select" name="tuyen_bay_id" required>
+                    {% for tb in ds_tb %}
+                    <option value="{{ tb.id }}" {% if tb.id == cb.tuyen_bay_id %}selected{% endif %}>
+                        {{ tb.ma_tb }}: {{ tb.diem_di }} &rarr; {{ tb.diem_den }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-7">
+                    <label class="form-label fw-bold">Ngày giờ khởi hành</label>
+                    <input type="datetime-local" class="form-control" name="khoi_hanh" value="{{ cb.khoi_hanh }}" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-bold">Thời gian bay (phút)</label>
+                    <input type="number" class="form-control" name="thoi_gian_bay" value="{{ cb.thoi_gian_bay }}" min="1" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                {% for hv in hang_ves %}
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Tổng ghế {{ hv.tenHangVe }}</label>
+                    <input type="number" class="form-control" name="tong_ghe_{{ hv.id }}"
+                           value="{{ cb.ghe_hang_ve.get(hv.id, 0) }}" min="0" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Bảng sân bay trung gian (điền sẵn dữ liệu cũ) -->
+            <div class="border rounded p-3 mb-4 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <b>Danh sách sân bay trung gian (nếu có)</b>
+                    <button type="button" class="btn btn-success btn-sm" onclick="themSanBay()">+ Thêm sân bay</button>
+                </div>
+
+                <table class="table table-bordered bg-white mb-0 text-center align-middle">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th style="width: 10%;">STT</th>
+                            <th style="width: 50%;">Sân bay trung gian</th>
+                            <th style="width: 25%;">Thời gian dừng (phút)</th>
+                            <th style="width: 15%;">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="danh-sach-trung-gian">
+                        {% for sbtg in cb.ds_sbtg %}
+                        <tr>
+                            <td class="stt">{{ loop.index }}</td>
+                            <td>
+                                <select class="form-select" name="san_bay_trung_gian[]" required>
+                                    {% for sb in san_bays %}
+                                    <option value="{{ sb.id }}" {% if sb.id == sbtg.san_bay_id %}selected{% endif %}>
+                                        {{ sb.thanhPho }} ({{ sb.tenSanBay }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control" name="thoi_gian_dung[]" value="{{ sbtg.thoi_gian_dung }}" min="1" required>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBay(this)">Xóa</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ url_for('admin_quanlychuyenbay') }}" class="btn btn-secondary">Hủy</a>
+                <button type="submit" class="btn btn-primary">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="mau-dong-trung-gian">
+    <tr>
+        <td class="stt"></td>
+        <td>
+            <select class="form-select" name="san_bay_trung_gian[]" required>
+                <option disabled hidden selected value="">Chọn sân bay</option>
+                {% for sb in san_bays %}
+                <option value="{{ sb.id }}">{{ sb.thanhPho }} ({{ sb.tenSanBay }})</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <input type="number" class="form-control" name="thoi_gian_dung[]" min="1" placeholder="Phút" required>
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBay(this)">Xóa</button>
+        </td>
+    </tr>
+</template>
+
+<script>
+    function capNhatSTT() {
+        document.querySelectorAll('#danh-sach-trung-gian tr').forEach((tr, idx) => {
+            tr.querySelector('.stt').innerText = idx + 1;
+        });
+    }
+
+    function themSanBay() {
+        const mau = document.getElementById('mau-dong-trung-gian').content.cloneNode(true);
+        document.getElementById('danh-sach-trung-gian').appendChild(mau);
+        capNhatSTT();
+    }
+
+    function xoaSanBay(btn) {
+        btn.closest('tr').remove();
+        capNhatSTT();
+    }
+</script>
+{% endblock %}

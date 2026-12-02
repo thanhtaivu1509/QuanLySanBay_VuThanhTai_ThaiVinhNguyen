@@ -3,27 +3,20 @@
 
 <div class="d-flex justify-content-center align-items-center" style="min-height: calc(100vh - 56px);">
     <form action="{{ url_for('customers_tracuuve') }}" method="GET" class="border rounded p-4 shadow bg-white" style="width: 75%;">
-        <select class="form-select mb-3" required>
+        <select name="diem_di" class="form-select mb-3" required>
             <option disabled hidden selected value="">Điểm đi</option>
-            <option>1</option>
-            <option>2</option>
-            <option>3</option>
-            <option>4</option>
+            {% for sb in san_bays %}
+            <option value="{{ sb.id }}">{{ sb.thanhPho }} ({{ sb.tenSanBay }})</option>
+            {% endfor %}
         </select>
-        <select class="form-select mb-3" required>
+
+        <select name="diem_den" class="form-select mb-3" required>
             <option disabled hidden selected value="">Điểm đến</option>
-            <option>1</option>
-            <option>2</option>
-            <option>3</option>
-            <option>4</option>
+            {% for sb in san_bays %}
+            <option value="{{ sb.id }}">{{ sb.thanhPho }} ({{ sb.tenSanBay }})</option>
+            {% endfor %}
         </select>
-        <select class="form-select mb-3" required>
-            <option disabled hidden selected value="">Số lượng hành khách</option>
-            <option>1</option>
-            <option>2</option>
-            <option>3</option>
-            <option>4</option>
-        </select>
+
         <input class="form-control mb-3" id="ngaydi" name="ngaydi" onblur="if(!this.value) this.type='text'"
                onfocus="this.type='date'; this.min=new Date().toLocaleDateString('en-CA');"
                placeholder="Chọn ngày đi"
@@ -32,4 +25,5 @@
         <button class="btn btn-primary" type="submit">Xác nhận</button>
     </form>
 </div>
+
 {% endblock %}

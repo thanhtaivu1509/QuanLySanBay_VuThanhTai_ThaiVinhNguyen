@@ -5,27 +5,35 @@
     <div class="border rounded p-4 shadow bg-white" style="width: 75%;">
 
         <!-- Thông tin chuến bay -->
+        <!-- Thông tin chuyến bay -->
         <div class="border border-primary rounded p-3 mb-4 bg-light">
             <div class="row fs-5">
 
                 <div class="col-md-6 mb-2">
                     <b>Chuyến bay:</b>
-                    <span id="ma-chuyen-bay"></span>
+                    <span id="ma-chuyen-bay">{{ ve.ma_cb if ve else '' }}</span>
                 </div>
 
                 <div class="col-md-6 mb-2">
                     <b>Hạng vé:</b>
-                    <span id="hang-ve"></span>
+                    <span id="hang-ve">{{ ve.ten_hang_ve if ve else '' }}</span>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-6 mb-2">
                     <b>Tuyến bay:</b>
-                    <span id="tuyen-bay"></span>
+                    <span id="tuyen-bay">{{ ve.tuyen_bay if ve else '' }}</span>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-6 mb-2">
                     <b>Giá vé:</b>
-                    <span id="gia-ve" class="text-danger"></span>
+                    <span id="gia-ve" class="text-danger">
+                        {{ "{:,}".format(ve.gia_ve) ~ ' VNĐ' if ve else '' }}
+                    </span>
+                </div>
+
+                <div class="col-md-12">
+                    <b>Khởi hành:</b>
+                    <span>{{ ve.ngay_gio_khoi_hanh if ve else '' }}</span>
                 </div>
 
             </div>
@@ -121,7 +129,9 @@
                 <div class="col-md-8">
                     <div class="fs-5">
                         <b>Thanh toán:</b>
-                        <span id="tong-thanh-toan"></span>
+                        <span id="tong-thanh-toan" class="text-danger fw-bold">
+                            {{ "{:,}".format(ve.gia_ve) ~ ' VNĐ' if ve else '0 VNĐ' }}
+                        </span>
                     </div>
 
                     <div class="text-success">
@@ -135,9 +145,7 @@
                         Xác nhận
                     </button>
                 </div>
-
             </div>
-
         </form>
 
     </div>
