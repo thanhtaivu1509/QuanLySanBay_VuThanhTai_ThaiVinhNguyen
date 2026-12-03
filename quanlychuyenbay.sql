@@ -43,7 +43,7 @@ CREATE TABLE `chitiethangve` (
 
 LOCK TABLES `chitiethangve` WRITE;
 /*!40000 ALTER TABLE `chitiethangve` DISABLE KEYS */;
-INSERT INTO `chitiethangve` VALUES (1,1,50,49),(1,2,100,80);
+INSERT INTO `chitiethangve` VALUES (1,1,50,48),(1,2,100,79),(2,1,40,40),(2,2,110,109),(3,1,60,60),(3,2,90,90),(4,1,30,29),(4,2,67,67),(5,1,30,30),(5,2,70,70),(6,1,30,30),(6,2,70,70),(7,1,30,30),(7,2,70,70),(8,1,50,50),(8,2,44,44),(9,1,35,35),(9,2,65,65),(10,1,30,30),(10,2,70,70);
 /*!40000 ALTER TABLE `chitiethangve` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -65,7 +65,7 @@ CREATE TABLE `chuyenbay` (
   KEY `nhanVien_id` (`nhanVien_id`),
   CONSTRAINT `chuyenbay_ibfk_1` FOREIGN KEY (`tuyenBay_id`) REFERENCES `tuyenbay` (`id`),
   CONSTRAINT `chuyenbay_ibfk_2` FOREIGN KEY (`nhanVien_id`) REFERENCES `nhanvien` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -74,7 +74,7 @@ CREATE TABLE `chuyenbay` (
 
 LOCK TABLES `chuyenbay` WRITE;
 /*!40000 ALTER TABLE `chuyenbay` DISABLE KEYS */;
-INSERT INTO `chuyenbay` VALUES ('2026-12-05 08:30:00',120,1,1,1),('2026-12-06 14:15:00',100,1,1,2);
+INSERT INTO `chuyenbay` VALUES ('2026-12-05 08:30:00',120,1,1,1),('2026-12-06 14:15:00',100,1,1,2),('2026-12-07 21:00:00',110,2,1,3),('2026-12-11 12:51:00',90,4,2,4),('2026-12-10 16:09:00',100,1,2,5),('2026-12-10 19:11:00',110,1,2,6),('2026-12-03 05:11:00',90,1,2,7),('2026-12-02 17:25:00',330,1,2,8),('2026-12-12 08:20:00',80,1,2,9),('2026-12-04 08:07:00',90,5,2,10);
 /*!40000 ALTER TABLE `chuyenbay` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -102,7 +102,7 @@ CREATE TABLE `daumuctuyen` (
 
 LOCK TABLES `daumuctuyen` WRITE;
 /*!40000 ALTER TABLE `daumuctuyen` DISABLE KEYS */;
-INSERT INTO `daumuctuyen` VALUES (1,1,0),(1,2,1),(2,1,1),(2,2,0);
+INSERT INTO `daumuctuyen` VALUES (1,1,0),(1,2,1),(2,1,1),(2,2,0),(3,1,1),(3,3,0),(4,2,1),(4,3,0),(5,1,0),(5,2,1);
 /*!40000 ALTER TABLE `daumuctuyen` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -146,7 +146,7 @@ CREATE TABLE `khachhang` (
   `ngaySinh` date DEFAULT NULL,
   `id` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -155,7 +155,7 @@ CREATE TABLE `khachhang` (
 
 LOCK TABLES `khachhang` WRITE;
 /*!40000 ALTER TABLE `khachhang` DISABLE KEYS */;
-INSERT INTO `khachhang` VALUES ('Thái Vĩnh Nguyên','0839808027','thaivinhnguyen2006@gmail.com','045206001272','2006-12-23',1);
+INSERT INTO `khachhang` VALUES ('Vũ Thành Tài','0839808027','thaivinhnguyensgp@gmail.com','045206001222','2026-12-01',1),('Vũ Thành Tài','0839808023',NULL,'045206001111','2026-11-12',2);
 /*!40000 ALTER TABLE `khachhang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -212,7 +212,7 @@ CREATE TABLE `quydinh` (
 
 LOCK TABLES `quydinh` WRITE;
 /*!40000 ALTER TABLE `quydinh` DISABLE KEYS */;
-INSERT INTO `quydinh` VALUES (1,5,10,300,30,40,50,1000000,3,3);
+INSERT INTO `quydinh` VALUES (1,10,10,30,20,30,101,100000,3,3);
 /*!40000 ALTER TABLE `quydinh` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -229,7 +229,7 @@ CREATE TABLE `sanbay` (
   `tenSanBay` varchar(150) NOT NULL,
   `id` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -266,7 +266,7 @@ CREATE TABLE `sanbaytrunggian` (
 
 LOCK TABLES `sanbaytrunggian` WRITE;
 /*!40000 ALTER TABLE `sanbaytrunggian` DISABLE KEYS */;
-INSERT INTO `sanbaytrunggian` VALUES (1,3,30);
+INSERT INTO `sanbaytrunggian` VALUES (1,3,30),(7,3,20);
 /*!40000 ALTER TABLE `sanbaytrunggian` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -341,8 +341,9 @@ DROP TABLE IF EXISTS `tuyenbay`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tuyenbay` (
   `id` int NOT NULL AUTO_INCREMENT,
+  `donGia` double DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -351,7 +352,7 @@ CREATE TABLE `tuyenbay` (
 
 LOCK TABLES `tuyenbay` WRITE;
 /*!40000 ALTER TABLE `tuyenbay` DISABLE KEYS */;
-INSERT INTO `tuyenbay` VALUES (1),(2),(3);
+INSERT INTO `tuyenbay` VALUES (1,1000000),(2,1200000),(3,1500000),(4,1100000),(5,100000);
 /*!40000 ALTER TABLE `tuyenbay` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -380,7 +381,7 @@ CREATE TABLE `ve` (
   CONSTRAINT `ve_ibfk_2` FOREIGN KEY (`hangVe_id`) REFERENCES `hangve` (`id`),
   CONSTRAINT `ve_ibfk_3` FOREIGN KEY (`chuyenBay_id`) REFERENCES `chuyenbay` (`id`),
   CONSTRAINT `ve_ibfk_4` FOREIGN KEY (`nhanVien_id`) REFERENCES `nhanvien` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -389,6 +390,7 @@ CREATE TABLE `ve` (
 
 LOCK TABLES `ve` WRITE;
 /*!40000 ALTER TABLE `ve` DISABLE KEYS */;
+INSERT INTO `ve` VALUES (3000000.00,'2026-12-01 22:59:59','Đã thanh toán',1,2,1,1,1),(6000000.00,'2026-12-01 23:00:53','Đã thanh toán',2,1,1,1,2),(3300000.00,'2026-12-02 17:10:05','Đã thanh toán',1,1,4,1,3),(150000.00,'2026-12-03 01:11:44','Đã thanh toán',1,2,2,NULL,4);
 /*!40000 ALTER TABLE `ve` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -401,4 +403,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 22:13:01
+-- Dump completed on 2026-12-03  1:19:28

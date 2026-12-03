@@ -19,7 +19,7 @@
             <!-- Thông tin nhân viên -->
             <div class="dropdown">
                 <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <strong>Minh Tú</strong> (Nhân viên)
+                    <strong>{{ current_user.nhanVien.hoTen if current_user.nhanVien else current_user.soDT }}</strong>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item text-danger" href="/">Đăng xuất</a></li>

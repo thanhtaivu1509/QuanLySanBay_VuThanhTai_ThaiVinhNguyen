@@ -45,7 +45,9 @@
             <b>Thông tin khách mua vé</b>
         </h4>
 
-        <form action="#" method="POST">
+        <form action="{{ url_for('customers_datve') }}" method="POST">
+            <input type="hidden" name="chuyen_bay_id" value="{{ ve.chuyen_bay_id if ve else '' }}">
+            <input type="hidden" name="hang_ve_id" value="{{ ve.hang_ve_id if ve else '' }}">
 
             <!-- Hàng 1: Họ tên, Giới tính, Ngày sinh -->
             <div class="row mb-3">
@@ -132,11 +134,6 @@
                         <span id="tong-thanh-toan" class="text-danger fw-bold">
                             {{ "{:,}".format(ve.gia_ve) ~ ' VNĐ' if ve else '0 VNĐ' }}
                         </span>
-                    </div>
-
-                    <div class="text-success">
-                        Tiết kiệm:
-                        <span id="tien-tiet-kiem"></span>
                     </div>
                 </div>
 

@@ -1,0 +1,49 @@
+{% extends 'layout/customers_base.html' %}
+{% block content %}
+
+<div class="container pt-3">
+    <div class="bg-white rounded shadow p-4 d-flex flex-column" style="min-height: 600px;">
+        <div class="mb-3">
+            <h4 class="fw-bold mb-0">Giỏ vé đã mua</h4>
+        </div>
+
+        {% if ds_ve %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã chuyến</th>
+                        <th>Hành trình</th>
+                        <th>Khởi hành</th>
+                        <th>Hạng vé</th>
+                        <th>Hành khách</th>
+                        <th>Giá vé</th>
+                        <th>Ngày mua</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in ds_ve %}
+                    <tr>
+                        <td><span class="badge bg-primary">{{ v.ma_cb }}</span></td>
+                        <td class="fw-bold">{{ v.diem_di }} → {{ v.diem_den }}</td>
+                        <td>{{ v.ngay_gio_khoi_hanh }}</td>
+                        <td>{{ v.ten_hang_ve }}</td>
+                        <td class="fw-bold">{{ v.hanh_khach }}</td>
+                        <td class="fw-bold text-danger">{{ "{:,}".format(v.gia_ve) }} VNĐ</td>
+                        <td>{{ v.ngay_mua }}</td>
+                        <td><span class="badge bg-success">{{ v.trang_thai }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning text-center my-auto">
+            Bạn chưa có vé nào được mua trên hệ thống.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

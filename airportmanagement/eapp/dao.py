@@ -131,6 +131,113 @@ def xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_i
     db.session.commit()
     return ve_moi
 
+def dat_ve_online(ho_ten, ngay_sinh, cccd, sdt, email, chuyen_bay_id, hang_ve_id):
+    if not chuyen_bay_id or not hang_ve_id:
+        raise Exception("Thiếu thông tin chuyến bay hoặc hạng vé!")
+
+    cccd_clean = cccd.strip()
+    sdt_clean = sdt.strip() if sdt else None
+    email_clean = email.strip() if email else None
+
+    # 1. Tìm khách hàng theo CCCD (hoặc SĐT), chưa có thì thêm mới, có rồi thì cập nhật
+    kh = KhachHang.query.filter(KhachHang.cccd == cccd_clean).first()
+    if not kh and sdt_clean:
+        kh = KhachHang.query.filter(KhachHang.soDienThoai == sdt_clean).first()
+
+    if not kh:
+        kh = KhachHang(
+            hoTen=ho_ten.strip(),
+            soDienThoai=sdt_clean,
+            email=email_clean,
+            cccd=cccd_clean,
+            ngaySinh=ngay_sinh
+        )
+        db.session.add(kh)
+        db.session.flush()
+    else:
+        kh.hoTen = ho_ten.strip()
+        kh.cccd = cccd_clean
+        kh.ngaySinh = ngay_sinh
+        if sdt_clean:
+            kh.soDienThoai = sdt_clean
+        if email_clean:
+            kh.email = email_clean
+
+    # 2. Kiểm tra ghế trống trong bảng chitiethangve
+    cb = ChuyenBay.query.get(int(chuyen_bay_id))
+    hv = HangVe.query.get(int(hang_ve_id))
+    if not cb or not hv:
+        raise Exception("Chuyến bay hoặc hạng vé không tồn tại!")
+
+    ct_hang_ve = ChiTietHangVe.query.filter_by(
+        chuyenBay_id=cb.id,
+        hangVe_id=hv.id
+    ).first()
+
+    if not ct_hang_ve or ct_hang_ve.gheTrong <= 0:
+        raise Exception("Hạng ghế này đã hết chỗ trống!")
+
+    # 3. Tính giá vé theo đơn giá tuyến bay * hệ số hạng vé
+    gia_ve = float(cb.tuyenBay.donGia) * float(hv.heSo)
+
+    # 4. Lưu vào bảng ve và trừ 1 ghế trống
+    ve_moi = Ve(
+        giaVe=gia_ve,
+        ngayMua=datetime.now(),
+        trangThaiVe='Đã thanh toán',
+        khachHang_id=kh.id,
+        hangVe_id=hv.id,
+        chuyenBay_id=cb.id,
+        nhanVien_id=None
+    )
+    ct_hang_ve.gheTrong -= 1
+
+    db.session.add(ve_moi)
+    db.session.commit()
+    return ve_moi
+
+def load_ve_khach_hang(user):
+    if not user or not user.is_authenticated:
+        return []
+
+    # Tìm tất cả hồ sơ khách hàng gắn với tài khoản hoặc số điện thoại đang đăng nhập
+    ds_kh_id = set()
+    if user.khachHang_id:
+        ds_kh_id.add(user.khachHang_id)
+    if user.soDT:
+        for kh in KhachHang.query.filter(KhachHang.soDienThoai == user.soDT).all():
+            ds_kh_id.add(kh.id)
+
+    if not ds_kh_id:
+        return []
+
+    ds_ve = Ve.query.filter(Ve.khachHang_id.in_(ds_kh_id)).order_by(Ve.ngayMua.desc()).all()
+    ket_qua = []
+
+    for v in ds_ve:
+        cb = v.chuyenBay
+        ten_di, ten_den = '', ''
+        for dmt in cb.tuyenBay.dsDauMucTuyen:
+            if not dmt.diemDen:
+                ten_di = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+            else:
+                ten_den = f"{dmt.sanBay.thanhPho} ({dmt.sanBay.tenSanBay})"
+
+        ket_qua.append({
+            'ma_ve': f"VE0{v.id}",
+            'ma_cb': f"VNJET0{cb.id}",
+            'diem_di': ten_di,
+            'diem_den': ten_den,
+            'ngay_gio_khoi_hanh': cb.khoiHanh.strftime('%d/%m/%Y %H:%M'),
+            'ten_hang_ve': v.hangVe.tenHangVe,
+            'hanh_khach': v.khachHang.hoTen,
+            'cccd': v.khachHang.cccd,
+            'gia_ve': int(v.giaVe),
+            'ngay_mua': v.ngayMua.strftime('%d/%m/%Y %H:%M'),
+            'trang_thai': v.trangThaiVe
+        })
+
+    return ket_qua
 
 def tim_ve(diem_di=None, diem_den=None, ngay_di=None):
     ds_cb = ChuyenBay.query.all()
@@ -710,3 +817,5 @@ def thong_ke_doanh_thu(thang=None, nam=None):
             item['ty_le'] = 0
 
     return ket_qua, int(tong_doanh_thu_chung)
+
+

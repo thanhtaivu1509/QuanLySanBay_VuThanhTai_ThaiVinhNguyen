@@ -33,7 +33,8 @@ def load_user(user_id):
 @app.route('/')
 def notlogin_index():
     san_bays = dao.load_san_bay()
-    return render_template('notlogin_index.html', san_bays=san_bays)
+    msg = request.args.get('msg')
+    return render_template('notlogin_index.html', san_bays=san_bays, msg=msg)
 
 @app.route('/tracuuve')
 def notlogin_tracuuve():
@@ -47,19 +48,35 @@ def notlogin_tracuuve():
 
 @app.route('/datve', methods=['GET', 'POST'])
 def notlogin_datve():
-    chuyen_bay_id = request.args.get('chuyen_bay_id')
-    hang_ve_id = request.args.get('hang_ve_id')
+    chuyen_bay_id = request.values.get('chuyen_bay_id')
+    hang_ve_id = request.values.get('hang_ve_id')
 
     thong_tin_ve = None
     if chuyen_bay_id and hang_ve_id:
         thong_tin_ve = dao.get_thong_tin_ve(chuyen_bay_id, hang_ve_id)
+
+    if request.method == 'POST':
+        khach_hang = {
+            'hoten': request.form.get('hoten'),
+            'gioitinh': request.form.get('gioitinh'),
+            'ngaysinh': request.form.get('ngaysinh'),
+            'cccd': request.form.get('cccd'),
+            'sdt': '',
+            'email': request.form.get('email'),
+            'phuongthuc': request.form.get('phuongthuc')
+        }
+        return render_template('thanhtoan.html',
+                               ve=thong_tin_ve,
+                               kh=khach_hang,
+                               nguon='notlogin')
 
     return render_template('notlogin_datve.html', ve=thong_tin_ve)
 
 @app.route('/customers')
 def customers_index():
     san_bays = dao.load_san_bay()
-    return render_template('customers_index.html', san_bays=san_bays)
+    msg = request.args.get('msg')
+    return render_template('customers_index.html', san_bays=san_bays, msg=msg)
 
 @app.route('/customers/tracuuve')
 def customers_tracuuve():
@@ -73,12 +90,27 @@ def customers_tracuuve():
 
 @app.route('/customers/datve', methods=['GET', 'POST'])
 def customers_datve():
-    chuyen_bay_id = request.args.get('chuyen_bay_id')
-    hang_ve_id = request.args.get('hang_ve_id')
+    chuyen_bay_id = request.values.get('chuyen_bay_id')
+    hang_ve_id = request.values.get('hang_ve_id')
 
     thong_tin_ve = None
     if chuyen_bay_id and hang_ve_id:
         thong_tin_ve = dao.get_thong_tin_ve(chuyen_bay_id, hang_ve_id)
+
+    if request.method == 'POST':
+        khach_hang = {
+            'hoten': request.form.get('hoten'),
+            'gioitinh': request.form.get('gioitinh'),
+            'ngaysinh': request.form.get('ngaysinh'),
+            'cccd': request.form.get('cccd'),
+            'sdt': current_user.soDT if current_user.is_authenticated else '',
+            'email': request.form.get('email'),
+            'phuongthuc': request.form.get('phuongthuc')
+        }
+        return render_template('thanhtoan.html',
+                               ve=thong_tin_ve,
+                               kh=khach_hang,
+                               nguon='customers')
 
     return render_template('customers_datve.html', ve=thong_tin_ve)
 
@@ -368,6 +400,53 @@ def admin_xembieudo():
                            labels_json=json.dumps(labels),
                            data_json=json.dumps(data_values),
                            da_ve=(request.method == 'POST'))
+
+@app.route('/customers/giove')
+def customers_giove():
+    if not current_user.is_authenticated:
+        return redirect(url_for('login'))
+
+    ds_ve = dao.load_ve_khach_hang(current_user)
+    return render_template('customers_giove.html', ds_ve=ds_ve)
+
+@app.route('/xacnhanthanhtoan', methods=['POST'])
+def xacnhanthanhtoan():
+    nguon = request.form.get('nguon', 'customers')
+
+    # 1. Chưa đăng nhập: không lưu database, thông báo kiểm tra email và quay về notlogin_index
+    if nguon == 'notlogin':
+        return redirect(url_for('notlogin_index',
+                                msg='Mua vé thành công hãy kiểm tra email'))
+
+    # 2. Khách hàng đã đăng nhập: lưu vào bảng khachhang, ve và quay về customers_index
+    chuyen_bay_id = request.form.get('chuyen_bay_id')
+    hang_ve_id = request.form.get('hang_ve_id')
+    ho_ten = request.form.get('hoten')
+    ngay_sinh = request.form.get('ngaysinh')
+    cccd = request.form.get('cccd')
+    sdt = request.form.get('sdt', '')
+    email = request.form.get('email', '')
+
+    try:
+        dao.dat_ve_online(ho_ten, ngay_sinh, cccd, sdt, email, chuyen_bay_id, hang_ve_id)
+        return redirect(url_for('customers_index',
+                                msg='Mua vé thành công!'))
+    except Exception as ex:
+        thong_tin_ve = dao.get_thong_tin_ve(chuyen_bay_id, hang_ve_id)
+        khach_hang = {
+            'hoten': ho_ten,
+            'gioitinh': request.form.get('gioitinh'),
+            'ngaysinh': ngay_sinh,
+            'cccd': cccd,
+            'sdt': sdt,
+            'email': email,
+            'phuongthuc': request.form.get('phuongthuc')
+        }
+        return render_template('thanhtoan.html',
+                               ve=thong_tin_ve,
+                               kh=khach_hang,
+                               nguon=nguon,
+                               err_msg=f'Lỗi thanh toán: {str(ex)}')
 
 if __name__ == '__main__':
     with app.app_context():

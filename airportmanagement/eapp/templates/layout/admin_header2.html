@@ -36,7 +36,7 @@
             </ul>
             <div class="dropdown">
                 <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
-                    <strong>Hữu Thành</strong> (Admin)
+                    <strong>{{ current_user.nhanVien.hoTen if current_user.nhanVien else current_user.soDT }}</strong>
                 </button>
                 <ul class="dropdown-menu">
                     <li><a class="dropdown-item text-danger" href="{{ url_for('notlogin_index') }}">Đăng xuất</a></li>

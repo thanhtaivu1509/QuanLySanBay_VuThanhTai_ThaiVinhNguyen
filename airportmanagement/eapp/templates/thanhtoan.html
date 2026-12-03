@@ -1,0 +1,41 @@
+{% extends 'layout/customers_base.html' if nguon == 'customers' else 'layout/notlogin_base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: calc(100vh - 56px);">
+    <div class="border rounded p-4 shadow bg-white text-center">
+
+        <!-- Ảnh mã QR từ thư mục static/images -->
+        <div class="mb-4">
+            <img src="{{ url_for('static', filename='images/QR.png') }}"
+                 alt="Mã QR thanh toán"
+                 style="width: 240px; height: 240px; object-fit: contain;">
+        </div>
+
+        <!-- Form chứa dữ liệu ẩn và nút Xác nhận thanh toán -->
+        <form action="{{ url_for('xacnhanthanhtoan') }}" method="POST">
+            <input type="hidden" name="nguon" value="{{ nguon }}">
+            <input type="hidden" name="chuyen_bay_id" value="{{ ve.chuyen_bay_id if ve else '' }}">
+            <input type="hidden" name="hang_ve_id" value="{{ ve.hang_ve_id if ve else '' }}">
+            <input type="hidden" name="hoten" value="{{ kh.hoten }}">
+            <input type="hidden" name="gioitinh" value="{{ kh.gioitinh }}">
+            <input type="hidden" name="ngaysinh" value="{{ kh.ngaysinh }}">
+            <input type="hidden" name="cccd" value="{{ kh.cccd }}">
+            <input type="hidden" name="sdt" value="{{ kh.sdt }}">
+            <input type="hidden" name="email" value="{{ kh.email }}">
+            <input type="hidden" name="phuongthuc" value="{{ kh.phuongthuc }}">
+
+            <button type="submit" class="btn btn-success px-4 py-2 fw-bold">
+                Xác nhận thanh toán
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    {% if err_msg %}
+        alert("{{ err_msg }}");
+    {% endif %}
+</script>
+
+{% endblock %}

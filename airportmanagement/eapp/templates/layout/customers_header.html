@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
     <div class="container-fluid">
 
-        <a class="navbar-brand" href="/">
+        <a class="navbar-brand" href="{{ url_for('customers_index') }}">
             <img alt="Logo" height="80" src="{{ url_for('static', filename='images/logo.png') }}">
         </a>
 
@@ -16,7 +16,7 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
                     <a class="nav-link"
-                       href="javascript:void(0)">
+                       href="{{ url_for('customers_giove') }}">
                         Giỏ vé
                     </a>
                 </li>
@@ -24,7 +24,7 @@
 
             <div class="dropdown">
                 <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
-                    <strong>Lan Thy</strong>
+                    <strong>{{ current_user.khachHang.hoTen if current_user.khachHang else current_user.soDT }}</strong>
                 </button>
                 <ul class="dropdown-menu">
                     <li><a class="dropdown-item text-danger" href="{{ url_for('notlogin_index') }}">Đăng xuất</a></li>
