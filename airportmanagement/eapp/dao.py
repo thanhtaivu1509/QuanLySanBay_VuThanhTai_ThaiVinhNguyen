@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from eapp import db
 from models import (SanBay, TaiKhoan, ChuyenBay, HangVe, KhachHang, QuyDinh,
@@ -25,7 +25,13 @@ def check_login(so_dt):
 def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None):
     ds_cb = ChuyenBay.query.all()
     hang_ve = HangVe.query.get(int(hang_ve_id)) if hang_ve_id else None
+    qd = load_quy_dinh()
+    gio_ban_truoc = qd.soGioBanTruoc if (qd and qd.soGioBanTruoc is not None) else 0
     ket_qua = []
+
+    for cb in ds_cb:
+        if cb.khoiHanh - datetime.now() < timedelta(hours=gio_ban_truoc):
+            continue
 
     for cb in ds_cb:
         # 1. Lấy thông tin điểm đi và điểm đến của chuyến bay
@@ -103,6 +109,10 @@ def xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_i
     # 2. Kiểm tra ghế trống và tính giá vé theo đơn giá tuyến bay
     cb = ChuyenBay.query.get(int(chuyen_bay_id))
     hv = HangVe.query.get(int(hang_ve_id))
+    qd = load_quy_dinh()
+    gio_ban_truoc = qd.soGioBanTruoc if (qd and qd.soGioBanTruoc is not None) else 0
+    if cb.khoiHanh - datetime.now() < timedelta(hours=gio_ban_truoc):
+        raise Exception(f"Phải bán vé trước giờ khởi hành ít nhất {gio_ban_truoc} giờ!")
     ct_hang_ve = ChiTietHangVe.query.filter_by(
         chuyenBay_id=cb.id,
         hangVe_id=hv.id
@@ -239,7 +249,13 @@ def load_ve_khach_hang(user):
 
 def tim_ve(diem_di=None, diem_den=None, ngay_di=None):
     ds_cb = ChuyenBay.query.all()
+    qd = load_quy_dinh()
+    gio_dat_truoc = qd.soGioDatTruoc if (qd and qd.soGioDatTruoc is not None) else 0
     ket_qua = []
+
+    for cb in ds_cb:
+        if cb.khoiHanh - datetime.now() < timedelta(hours=gio_dat_truoc):
+            continue
 
     for cb in ds_cb:
         # 1. Lấy điểm đi và điểm đến của chuyến bay

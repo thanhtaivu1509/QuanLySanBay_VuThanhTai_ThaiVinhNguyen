@@ -14,7 +14,7 @@ def login():
 
         if user:
             login_user(user)
-            if user.vaiTro == 'Khách Hàng':
+            if user.vaiTro == 'Khách hàng':
                 return redirect(url_for('customers_index'))
             elif user.vaiTro == 'Nhân viên bán vé':
                 return redirect(url_for('employees_banve'))
