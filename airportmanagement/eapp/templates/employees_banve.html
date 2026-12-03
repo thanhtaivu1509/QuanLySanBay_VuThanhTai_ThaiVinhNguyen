@@ -141,24 +141,4 @@
 
     </div>
 </div>
-
-<script>
-    function chonChuyen(theChon, idChuyenBay, giaVe) {
-        // Bỏ màu xanh ở thẻ cũ, tô màu thẻ vừa bấm
-        document.querySelectorAll('.chuyen-bay-item').forEach(el => el.classList.remove('border-primary', 'bg-white'));
-        theChon.classList.add('border-primary', 'bg-white');
-
-        // Lưu ID chuyến bay và hiện giá vé
-        document.getElementById('chuyen_bay_id').value = idChuyenBay;
-        document.getElementById('gia-ve').innerText = giaVe + ' VNĐ';
-    }
-
-    {% if msg %}
-        alert("{{ msg }}");
-    {% endif %}
-
-    {% if err_msg %}
-        alert("{{ err_msg }}");
-    {% endif %}
-</script>
 {% endblock %}

@@ -33,5 +33,12 @@
 <section class="container-fluid">
     {% block content %}{% endblock %}
 </section>
+{% if msg %}
+<div data-text="{{ msg }}" id="flash-msg" style="display: none;"></div>
+{% endif %}
+{% if err_msg %}
+<div data-text="{{ err_msg }}" id="flash-err" style="display: none;"></div>
+{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

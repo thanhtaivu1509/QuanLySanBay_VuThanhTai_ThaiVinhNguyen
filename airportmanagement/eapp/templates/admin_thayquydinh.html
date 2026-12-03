@@ -99,7 +99,7 @@
                         <b>2. Danh sách sân bay</b>
                     </div>
                     <div class="col-5 text-end">
-                        <button type="button" class="btn btn-success btn-sm" onclick="themSanBay()">
+                        <button type="button" class="btn btn-success btn-sm" onclick="themSanBayQuyDinh()">
                             + Thêm sân bay
                         </button>
                     </div>
@@ -118,7 +118,7 @@
                     <tbody id="bang-san-bay">
                         {% for sb in san_bays %}
                         <tr>
-                            <td class="text-center">{{ loop.index }}</td>
+                            <td class="text-center stt">{{ loop.index }}</td>
                             <td>
                                 <input type="hidden" name="san_bay_id[]" value="{{ sb.id }}">
                                 <input type="text" class="form-control" name="thanh_pho[]" value="{{ sb.thanhPho }}" required>
@@ -130,7 +130,7 @@
                                 <input type="text" class="form-control" name="quoc_gia[]" value="{{ sb.quocGia }}" required>
                             </td>
                             <td class="text-center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, 'bang-san-bay')">Xóa</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBayQuyDinh(this)">Xóa</button>
                             </td>
                         </tr>
                         {% endfor %}
@@ -145,51 +145,18 @@
 
         </div>
     </div>
-
-
-    <script>
-        function capNhatSTT(idBang) {
-            var bang = document.getElementById(idBang);
-            for (var i = 0; i < bang.rows.length; i++) {
-                bang.rows[i].cells[0].innerHTML = i + 1;
-            }
-        }
-
-        function themSanBay() {
-            var bang = document.getElementById("bang-san-bay");
-            var dong = bang.insertRow();
-
-            var o1 = dong.insertCell(0);
-            var o2 = dong.insertCell(1);
-            var o3 = dong.insertCell(2);
-            var o4 = dong.insertCell(3);
-            var o5 = dong.insertCell(4);
-
-            o1.className = "text-center";
-            o1.innerHTML = bang.rows.length;
-
-            o2.innerHTML = '<input type="hidden" name="san_bay_id[]" value="">' +
-                           '<input type="text" class="form-control" name="thanh_pho[]" placeholder="Thành phố" required>';
-            o3.innerHTML = '<input type="text" class="form-control" name="ten_san_bay[]" placeholder="Tên sân bay" required>';
-            o4.innerHTML = '<input type="text" class="form-control" name="quoc_gia[]" placeholder="Quốc gia" required>';
-
-            o5.className = "text-center";
-            o5.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(this, \'bang-san-bay\')">Xóa</button>';
-        }
-
-        function xoaDong(nut, idBang) {
-            var dong = nut.parentNode.parentNode;
-            dong.remove();
-            capNhatSTT(idBang);
-        }
-
-        {% if msg %}
-            alert("{{ msg }}");
-        {% endif %}
-
-        {% if err_msg %}
-            alert("{{ err_msg }}");
-        {% endif %}
-    </script>
-
+<template id="mau-dong-san-bay">
+    <tr>
+        <td class="text-center stt"></td>
+        <td>
+            <input type="hidden" name="san_bay_id[]" value="">
+            <input type="text" class="form-control" name="thanh_pho[]" placeholder="Thành phố" required>
+        </td>
+        <td><input type="text" class="form-control" name="ten_san_bay[]" placeholder="Tên sân bay" required></td>
+        <td><input type="text" class="form-control" name="quoc_gia[]" placeholder="Quốc gia" required></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBayQuyDinh(this)">Xóa</button>
+        </td>
+    </tr>
+</template>
 {% endblock %}

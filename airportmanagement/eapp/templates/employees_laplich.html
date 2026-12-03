@@ -121,7 +121,7 @@
                         <b>Danh sách sân bay trung gian (nếu có)</b>
                     </div>
                     <div class="col-md-4 text-end">
-                        <button type="button" class="btn btn-success btn-sm" onclick="themSanBay()">
+                        <button type="button" class="btn btn-success btn-sm" onclick="themSanBayLapLich()">
                             + Thêm sân bay
                         </button>
                     </div>
@@ -163,52 +163,21 @@
 
     </div>
 </div>
-
-<script>
-    function capNhatSTT() {
-        var bang = document.getElementById("danh-sach-trung-gian");
-        for (var i = 0; i < bang.rows.length; i++) {
-            bang.rows[i].cells[0].innerHTML = i + 1;
-        }
-    }
-
-    function themSanBay() {
-        var bang = document.getElementById("danh-sach-trung-gian");
-        var dong = bang.insertRow();
-
-        var o1 = dong.insertCell(0);
-        var o2 = dong.insertCell(1);
-        var o3 = dong.insertCell(2);
-        var o4 = dong.insertCell(3);
-
-        o1.className = "text-center align-middle";
-        o1.innerHTML = bang.rows.length;
-
-        o2.innerHTML = `<select class="form-select" name="san_bay_trung_gian[]" required>
-                            <option disabled hidden selected value="">Chọn sân bay</option>
-                            {% for sb in san_bays %}
-                            <option value="{{ sb.id }}">{{ sb.thanhPho }} ({{ sb.tenSanBay }})</option>
-                            {% endfor %}
-                        </select>`;
-
-        o3.innerHTML = '<input type="number" class="form-control" name="thoi_gian_dung[]" min="10" max="60" placeholder="Ví dụ: 30" required>';
-
-        o4.className = "text-center align-middle";
-        o4.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBay(this)">Xóa</button>';
-    }
-
-    function xoaSanBay(nut) {
-        var dong = nut.parentNode.parentNode;
-        dong.remove();
-        capNhatSTT();
-    }
-
-    {% if msg %}
-        alert("{{ msg }}");
-    {% endif %}
-
-    {% if err_msg %}
-        alert("{{ err_msg }}");
-    {% endif %}
-</script>
+<template id="mau-dong-lap-lich">
+    <tr>
+        <td class="text-center align-middle stt"></td>
+        <td>
+            <select class="form-select" name="san_bay_trung_gian[]" required>
+                <option disabled hidden selected value="">Chọn sân bay</option>
+                {% for sb in san_bays %}
+                <option value="{{ sb.id }}">{{ sb.thanhPho }} ({{ sb.tenSanBay }})</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="number" class="form-control" name="thoi_gian_dung[]" min="10" max="60" placeholder="Ví dụ: 30" required></td>
+        <td class="text-center align-middle">
+            <button type="button" class="btn btn-danger btn-sm" onclick="xoaSanBayLapLich(this)">Xóa</button>
+        </td>
+    </tr>
+</template>
 {% endblock %}
