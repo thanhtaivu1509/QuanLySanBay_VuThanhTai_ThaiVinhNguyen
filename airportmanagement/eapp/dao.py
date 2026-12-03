@@ -22,7 +22,6 @@ def check_login(so_dt):
         return None
     return TaiKhoan.query.filter(TaiKhoan.soDT == so_dt.strip()).first()
 
-
 def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None):
     ds_cb = ChuyenBay.query.all()
     hang_ve = HangVe.query.get(int(hang_ve_id)) if hang_ve_id else None
@@ -87,7 +86,6 @@ def tim_chuyen_bay(diem_di=None, diem_den=None, hang_ve_id=None, khung_gio=None)
         })
 
     return ket_qua
-
 
 def xuat_ve(ho_ten, ngay_sinh, cccd, sdt, chuyen_bay_id, hang_ve_id, nhan_vien_id=None):
     # 1. Kiểm tra khách hàng đã tồn tại theo CCCD chưa, nếu chưa thì thêm mới
@@ -282,7 +280,6 @@ def tim_ve(diem_di=None, diem_den=None, ngay_di=None):
 
     return ket_qua
 
-
 def get_thong_tin_ve(chuyen_bay_id, hang_ve_id):
     cb = ChuyenBay.query.get(int(chuyen_bay_id))
     hv = HangVe.query.get(int(hang_ve_id))
@@ -308,6 +305,60 @@ def get_thong_tin_ve(chuyen_bay_id, hang_ve_id):
         'gia_ve': gia_ve
     }
 
+def kiem_tra_quy_dinh(tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg=None):
+    tb = TuyenBay.query.get(int(tuyen_bay_id))
+    if not tb:
+        raise Exception("Tuyến bay không tồn tại!")
+
+    if datetime.strptime(khoi_hanh_str, '%Y-%m-%dT%H:%M') <= datetime.now():
+        raise Exception("Ngày giờ khởi hành phải lớn hơn hiện tại!")
+
+    qd = load_quy_dinh()
+    tg_bay = int(thoi_gian_bay)
+
+    # 1. Thời gian bay tối thiểu
+    if qd and qd.thoiGianBayToiThieu is not None and tg_bay < qd.thoiGianBayToiThieu:
+        raise Exception(f"Thời gian bay tối thiểu phải từ {qd.thoiGianBayToiThieu} phút trở lên!")
+
+    # 2. Tổng số ghế các hạng vé không vượt quá quy định
+    tong_ghe = 0
+    for so_ghe in ds_ghe.values():
+        g = int(so_ghe)
+        if g < 0:
+            raise Exception("Số lượng ghế từng hạng không được nhỏ hơn 0!")
+        tong_ghe += g
+
+    if tong_ghe <= 0:
+        raise Exception("Tổng số ghế của chuyến bay phải lớn hơn 0!")
+
+    if qd and qd.soLuongHangVe is not None and tong_ghe > int(qd.soLuongHangVe):
+        raise Exception(f"Chuyến bay chỉ chứa tổng tối đa {int(qd.soLuongHangVe)} ghế theo quy định!")
+
+    # 3. Lọc và kiểm tra sân bay trung gian + thời gian dừng
+    ds_trung_gian_hop_le = []
+    if ds_sbtg:
+        for sb_id, tg_dung in ds_sbtg:
+            if sb_id and tg_dung:
+                ds_trung_gian_hop_le.append((int(sb_id), int(tg_dung)))
+
+    if qd:
+        if qd.sanBayTrungGianToiDa is not None and len(ds_trung_gian_hop_le) > qd.sanBayTrungGianToiDa:
+            raise Exception(f"Số sân bay trung gian tối đa chỉ được phép là {qd.sanBayTrungGianToiDa}!")
+
+        for _, tgd in ds_trung_gian_hop_le:
+            if qd.thoiGianDungToiThieu is not None and tgd < qd.thoiGianDungToiThieu:
+                raise Exception(f"Thời gian dừng tối thiểu tại sân bay trung gian là {qd.thoiGianDungToiThieu} phút!")
+            if qd.thoiGianDungToiDa is not None and tgd > qd.thoiGianDungToiDa:
+                raise Exception(f"Thời gian dừng tối đa tại sân bay trung gian là {qd.thoiGianDungToiDa} phút!")
+
+    # 4. Sân bay trung gian không trùng điểm đi, điểm đến và không lặp lại
+    da_chon = {dmt.sanBay_id for dmt in tb.dsDauMucTuyen}
+    for sb_id, _ in ds_trung_gian_hop_le:
+        if sb_id in da_chon:
+            raise Exception("Sân bay trung gian không được trùng điểm đi, điểm đến hoặc lặp lại!")
+        da_chon.add(sb_id)
+
+    return ds_trung_gian_hop_le
 
 def nap_ds_chuyen_bay():
     ds_cb = ChuyenBay.query.all()
@@ -347,7 +398,6 @@ def nap_ds_chuyen_bay():
 
     return ket_qua
 
-
 def tim_kiem_chuyen_bay(kw):
     tat_ca_cb = nap_ds_chuyen_bay()
     if not kw or not kw.strip():
@@ -363,7 +413,6 @@ def tim_kiem_chuyen_bay(kw):
 
     return ket_qua
 
-
 def xoa_chuyen_bay(cb_id):
     cb = ChuyenBay.query.get(int(cb_id))
     if not cb:
@@ -376,7 +425,6 @@ def xoa_chuyen_bay(cb_id):
 
     db.session.delete(cb)
     db.session.commit()
-
 
 def get_chuyen_bay_by_id(cb_id):
     cb = ChuyenBay.query.get(int(cb_id))
@@ -402,8 +450,11 @@ def get_chuyen_bay_by_id(cb_id):
         'ds_sbtg': ds_sbtg
     }
 
-
 def them_chuyen_bay(tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg=None):
+    ds_trung_gian_hop_le = kiem_tra_quy_dinh(
+        tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg
+    )
+
     cb_moi = ChuyenBay(
         tuyenBay_id=int(tuyen_bay_id),
         khoiHanh=datetime.strptime(khoi_hanh_str, '%Y-%m-%dT%H:%M'),
@@ -420,25 +471,28 @@ def them_chuyen_bay(tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe, ds_sbtg=
             gheTrong=int(tong_ghe)
         ))
 
-    # Lưu danh sách sân bay trung gian
-    if ds_sbtg:
-        da_them = set()
-        for sb_id, tg_dung in ds_sbtg:
-            if sb_id and tg_dung:
-                if int(sb_id) in da_them:
-                    raise Exception("Không được chọn trùng sân bay trung gian!")
-                da_them.add(int(sb_id))
-                db.session.add(SanBayTrungGian(
-                    chuyenBay_id=cb_moi.id,
-                    sanBay_id=int(sb_id),
-                    thoiGianDung=int(tg_dung)
-                ))
+    for sb_id, tg_dung in ds_trung_gian_hop_le:
+        db.session.add(SanBayTrungGian(
+            chuyenBay_id=cb_moi.id,
+            sanBay_id=sb_id,
+            thoiGianDung=tg_dung
+        ))
 
     db.session.commit()
 
-
 def cap_nhat_chuyen_bay(cb_id, tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe_moi, ds_sbtg=None):
     cb = ChuyenBay.query.get(int(cb_id))
+    if not cb:
+        raise Exception("Chuyến bay không tồn tại!")
+    if cb.khoiHanh <= datetime.now():
+        raise Exception("Không thể sửa chuyến bay đã khởi hành!")
+    if cb.dsVe and int(tuyen_bay_id) != cb.tuyenBay_id:
+        raise Exception("Chuyến bay đã có khách đặt vé, không được đổi tuyến bay!")
+
+    ds_trung_gian_hop_le = kiem_tra_quy_dinh(
+        tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_ghe_moi, ds_sbtg
+    )
+
     cb.tuyenBay_id = int(tuyen_bay_id)
     cb.khoiHanh = datetime.strptime(khoi_hanh_str, '%Y-%m-%dT%H:%M')
     cb.thoiGianBay = int(thoi_gian_bay)
@@ -452,23 +506,15 @@ def cap_nhat_chuyen_bay(cb_id, tuyen_bay_id, khoi_hanh_str, thoi_gian_bay, ds_gh
             ct.tongGhe = tong_moi
             ct.gheTrong = tong_moi - so_ghe_da_ban
 
-    # Xóa danh sách sân bay trung gian cũ và lưu lại danh sách mới
     SanBayTrungGian.query.filter_by(chuyenBay_id=cb.id).delete()
-    if ds_sbtg:
-        da_them = set()
-        for sb_id, tg_dung in ds_sbtg:
-            if sb_id and tg_dung:
-                if int(sb_id) in da_them:
-                    raise Exception("Không được chọn trùng sân bay trung gian!")
-                da_them.add(int(sb_id))
-                db.session.add(SanBayTrungGian(
-                    chuyenBay_id=cb.id,
-                    sanBay_id=int(sb_id),
-                    thoiGianDung=int(tg_dung)
-                ))
+    for sb_id, tg_dung in ds_trung_gian_hop_le:
+        db.session.add(SanBayTrungGian(
+            chuyenBay_id=cb.id,
+            sanBay_id=sb_id,
+            thoiGianDung=tg_dung
+        ))
 
     db.session.commit()
-
 
 def nap_ds_tuyen_bay():
     ds_tb = TuyenBay.query.all()
@@ -493,7 +539,6 @@ def nap_ds_tuyen_bay():
 
     return ket_qua
 
-
 def tim_kiem_tuyen_bay(kw):
     tat_ca_tb = nap_ds_tuyen_bay()
     if not kw or not kw.strip():
@@ -509,7 +554,6 @@ def tim_kiem_tuyen_bay(kw):
 
     return ket_qua
 
-
 def xoa_tuyen_bay(tb_id):
     tb = TuyenBay.query.get(int(tb_id))
     if not tb:
@@ -521,7 +565,6 @@ def xoa_tuyen_bay(tb_id):
 
     db.session.delete(tb)
     db.session.commit()
-
 
 def get_tuyen_bay_by_id(tb_id):
     tb = TuyenBay.query.get(int(tb_id))
@@ -541,37 +584,62 @@ def get_tuyen_bay_by_id(tb_id):
         'don_gia': int(tb.donGia)
     }
 
-
 def them_tuyen_bay(diem_di_id, diem_den_id, don_gia):
     if str(diem_di_id) == str(diem_den_id):
         raise Exception("Điểm đi và điểm đến không được trùng nhau!")
 
-    # 1. Tạo tuyến bay mới và flush để lấy id
-    tb_moi = TuyenBay(donGia=float(don_gia))
+    for tb_cu in TuyenBay.query.all():
+        ds_id = {d.diemDen: str(d.sanBay_id) for d in tb_cu.dsDauMucTuyen}
+        if ds_id.get(False) == str(diem_di_id) and ds_id.get(True) == str(diem_den_id):
+            raise Exception("Tuyến bay này đã tồn tại!")
+
+    gia = float(don_gia)
+    quy_dinh = QuyDinh.query.first()
+    if quy_dinh and quy_dinh.bangDonGiaVe is not None and gia < float(quy_dinh.bangDonGiaVe):
+        raise Exception(f"Đơn giá tuyến bay không được thấp hơn đơn giá tối thiểu ({int(quy_dinh.bangDonGiaVe):,} VNĐ)!")
+
+    tb_moi = TuyenBay(donGia=gia)
     db.session.add(tb_moi)
     db.session.flush()
 
-    # 2. Thêm 2 đầu mục sân bay đi (diemDen=False) và sân bay đến (diemDen=True)
     dau_muc_di = DauMucTuyen(tuyenBay_id=tb_moi.id, sanBay_id=int(diem_di_id), diemDen=False)
     dau_muc_den = DauMucTuyen(tuyenBay_id=tb_moi.id, sanBay_id=int(diem_den_id), diemDen=True)
 
     db.session.add_all([dau_muc_di, dau_muc_den])
     db.session.commit()
 
-
 def cap_nhat_tuyen_bay(tb_id, diem_di_id, diem_den_id, don_gia):
     if str(diem_di_id) == str(diem_den_id):
         raise Exception("Điểm đi và điểm đến không được trùng nhau!")
 
     tb = TuyenBay.query.get(int(tb_id))
-    tb.donGia = float(don_gia)
+    if not tb:
+        raise Exception("Tuyến bay không tồn tại!")
+
+    for tb_cu in TuyenBay.query.all():
+        if tb_cu.id != int(tb_id):
+            ds_id = {d.diemDen: str(d.sanBay_id) for d in tb_cu.dsDauMucTuyen}
+            if ds_id.get(False) == str(diem_di_id) and ds_id.get(True) == str(diem_den_id):
+                raise Exception("Tuyến bay này đã tồn tại!")
+
+    if tb.dsChuyenBay and any(
+        (not d.diemDen and d.sanBay_id != int(diem_di_id)) or (d.diemDen and d.sanBay_id != int(diem_den_id))
+        for d in tb.dsDauMucTuyen
+    ):
+        raise Exception("Tuyến bay đã có chuyến bay hoạt động, chỉ được sửa đơn giá!")
+
+    gia = float(don_gia)
+    quy_dinh = QuyDinh.query.first()
+    if quy_dinh and quy_dinh.bangDonGiaVe is not None and gia < float(quy_dinh.bangDonGiaVe):
+        raise Exception(f"Đơn giá tuyến bay không được thấp hơn đơn giá tối thiểu ({int(quy_dinh.bangDonGiaVe):,} VNĐ)!")
+
+    tb.donGia = gia
     for dmt in tb.dsDauMucTuyen:
         if not dmt.diemDen:
             dmt.sanBay_id = int(diem_di_id)
         else:
             dmt.sanBay_id = int(diem_den_id)
     db.session.commit()
-
 
 def load_lich_bay():
     ds_cb = ChuyenBay.query.order_by(ChuyenBay.id.desc()).all()
@@ -608,7 +676,6 @@ def load_lich_bay():
         })
 
     return ket_qua
-
 
 def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
                   thoi_gian_bay, ghe_hang_1, ghe_hang_2,
@@ -706,10 +773,8 @@ def them_lich_bay(diem_di_id, diem_den_id, ngay_bay, gio_khoi_hanh,
     db.session.commit()
     return cb_moi
 
-
 def load_quy_dinh():
     return QuyDinh.query.first()
-
 
 def cap_nhat_quy_dinh(tg_bay_toi_thieu, so_sb_trung_gian_toi_da,
                       tg_dung_toi_thieu, tg_dung_toi_da,
@@ -741,7 +806,6 @@ def cap_nhat_quy_dinh(tg_bay_toi_thieu, so_sb_trung_gian_toi_da,
 
     db.session.commit()
     return qd
-
 
 def cap_nhat_san_bay(ds_id, ds_thanh_pho, ds_ten_san_bay, ds_quoc_gia):
     ds_hien_tai = {str(sb.id): sb for sb in SanBay.query.all()}
