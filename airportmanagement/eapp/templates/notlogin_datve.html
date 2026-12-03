@@ -3,9 +3,6 @@
 
 <div class="d-flex justify-content-center align-items-center py-4" style="min-height: calc(100vh - 56px);">
     <div class="border rounded p-4 shadow bg-white" style="width: 75%;">
-
-        <!-- Thông tin chuến bay -->
-        <!-- Thông tin chuyến bay -->
         <div class="border border-primary rounded p-3 mb-4 bg-light">
             <div class="row fs-5">
 
@@ -40,7 +37,6 @@
         </div>
 
 
-        <!-- PHẦN 2: FORM NHẬP THÔNG TIN KHÁCH MUA VÉ -->
         <h4 class="text-center mb-3">
             <b>Thông tin khách mua vé</b>
         </h4>
@@ -49,7 +45,6 @@
             <input type="hidden" name="chuyen_bay_id" value="{{ ve.chuyen_bay_id if ve else '' }}">
             <input type="hidden" name="hang_ve_id" value="{{ ve.hang_ve_id if ve else '' }}">
 
-            <!-- Hàng 1: Họ tên, Giới tính, Ngày sinh -->
             <div class="row mb-3">
 
                 <div class="col-md-6">
@@ -82,7 +77,6 @@
             </div>
 
 
-            <!-- Hàng 2: CCCD -->
             <div class="mb-3">
                 <label class="form-label">CCCD (*)</label>
                 <input type="text"
@@ -92,7 +86,6 @@
             </div>
 
 
-            <!-- Hàng 3: Email nhận vé -->
             <div class="mb-3">
                 <label class="form-label">Email nhận vé (*)</label>
                 <input type="email"
@@ -102,7 +95,6 @@
             </div>
 
 
-            <!-- Hàng 4: Mã ưu đãi & Phương thức thanh toán -->
             <div class="row mb-4">
 
                 <div class="col-md-4">
@@ -125,7 +117,6 @@
             </div>
 
 
-            <!-- Hàng 5: Thanh toán & Nút Xác nhận -->
             <div class="row align-items-center">
 
                 <div class="col-md-8">

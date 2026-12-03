@@ -4,14 +4,12 @@
 <div class="d-flex justify-content-center align-items-center" style="min-height: calc(100vh - 56px);">
     <div class="border rounded p-4 shadow bg-white text-center">
 
-        <!-- Ảnh mã QR từ thư mục static/images -->
         <div class="mb-4">
             <img src="{{ url_for('static', filename='images/QR.png') }}"
                  alt="Mã QR thanh toán"
                  style="width: 240px; height: 240px; object-fit: contain;">
         </div>
 
-        <!-- Form chứa dữ liệu ẩn và nút Xác nhận thanh toán -->
         <form action="{{ url_for('xacnhanthanhtoan') }}" method="POST">
             <input type="hidden" name="nguon" value="{{ nguon }}">
             <input type="hidden" name="chuyen_bay_id" value="{{ ve.chuyen_bay_id if ve else '' }}">

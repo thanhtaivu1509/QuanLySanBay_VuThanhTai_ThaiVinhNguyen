@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, Foreign
 from sqlalchemy.dialects.mysql import TINYINT, DOUBLE
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
-from eapp import db
+from __init__ import db
 
 
 class BaseModel(db.Model):

@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from flask import render_template, request, redirect, url_for
 from flask_login import login_user, current_user
-from eapp import app, login_manager
+from __init__ import app, login_manager
 import dao
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -378,14 +378,13 @@ def admin_xembieudo():
     now = datetime.now()
     thang = int(request.form.get('thang', now.month))
     nam = int(request.form.get('nam', now.year))
-    hinh_dang = request.form.get('hinh_dang', 'bar')       # 'bar' (cột) hoặc 'pie' (tròn)
-    dang_so_lieu = request.form.get('dang_so_lieu', 'vnd') # 'vnd' hoặc 'percent'
+    hinh_dang = request.form.get('hinh_dang', 'bar')
+    dang_so_lieu = request.form.get('dang_so_lieu', 'vnd')
 
     ds_thong_ke = []
     if request.method == 'POST':
         ds_thong_ke, _ = dao.thong_ke_doanh_thu(thang=thang, nam=nam)
 
-    # Tách dữ liệu thành các mảng đơn giản để đưa vào Chart.js
     labels = [item['tuyen_bay'] for item in ds_thong_ke]
     data_values = [
         item['doanh_thu'] if dang_so_lieu == 'vnd' else item['ty_le']
@@ -413,12 +412,10 @@ def customers_giove():
 def xacnhanthanhtoan():
     nguon = request.form.get('nguon', 'customers')
 
-    # 1. Chưa đăng nhập: không lưu database, thông báo kiểm tra email và quay về notlogin_index
     if nguon == 'notlogin':
         return redirect(url_for('notlogin_index',
                                 msg='Mua vé thành công hãy kiểm tra email'))
 
-    # 2. Khách hàng đã đăng nhập: lưu vào bảng khachhang, ve và quay về customers_index
     chuyen_bay_id = request.form.get('chuyen_bay_id')
     hang_ve_id = request.form.get('hang_ve_id')
     ho_ten = request.form.get('hoten')
